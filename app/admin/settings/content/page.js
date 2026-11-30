@@ -426,8 +426,8 @@ export default function ContentSettingsPage() {
             onChange={(e) => set("freeShippingThreshold", Number(e.target.value))}
           />
           <span className="form-hint">
-            Affiche "Plus que X € pour profiter de la livraison gratuite" avec une barre de progression. Le même
-            seuil doit être réglé dans Shopify (Paramètres → Expédition → tarif gratuit à partir de X €).
+            Affiche "Plus que X € pour profiter de la livraison gratuite" avec une barre de progression. La page de
+            paiement ne facture actuellement aucuns frais de port.
           </span>
         </div>
         <div className="form-field">
@@ -488,8 +488,7 @@ export default function ContentSettingsPage() {
             onChange={(e) => set("promoCodeValue", Number(e.target.value))}
           />
           <span className="form-hint">
-            Ce code doit exister comme vraie réduction dans Shopify (Réductions) pour s'appliquer au paiement —
-            créez-le à l'identique là-bas.
+            Ce code et ce montant sont ceux appliqués au paiement (un seul usage par adresse e-mail).
           </span>
         </div>
       </div>
@@ -675,7 +674,7 @@ export default function ContentSettingsPage() {
         <h2>Encart « -5 € » sous le bouton d'achat (fiches produit)</h2>
         <p className="form-hint" style={{ marginBottom: 10 }}>
           Le visiteur laisse son e-mail, reçoit le code ci-dessus et le code est appliqué automatiquement au
-          paiement Shopify.
+          paiement.
         </p>
         <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
           <input
@@ -704,9 +703,7 @@ export default function ContentSettingsPage() {
       <div className="admin-card">
         <h2>Packs de quantité (1, 2, 3 caméras)</h2>
         <p className="form-hint" style={{ marginBottom: 10 }}>
-          <strong>Important :</strong> chaque remise doit être créée à l'identique dans Shopify (Remises → remise
-          automatique, « Montant sur les produits », quantité minimale 2 ou 3, en %). Sans ça, le client voit le
-          prix remisé sur le site mais paie le prix plein.
+          Les remises réglées ici sont celles appliquées au paiement.
         </p>
         <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14 }}>
           <input

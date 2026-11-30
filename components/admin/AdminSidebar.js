@@ -11,7 +11,7 @@ const LINKS = [
     group: "Catalogue",
     items: [
       { href: "/admin/products", label: "Produits" },
-      { href: "/admin/shopify-products", label: "Produits Shopify" },
+      { href: "/admin/shopify-products", label: "Fiches produits" },
       { href: "/admin/categories", label: "Catégories" },
       { href: "/admin/blog", label: "Blog" },
       { href: "/admin/cart-activity", label: "Activité du panier" },
@@ -31,7 +31,6 @@ const LINKS = [
       { href: "/admin/settings/general", label: "Photos produits" },
       { href: "/admin/settings/legal", label: "Mentions légales & CGV" },
       { href: "/admin/settings/team", label: "Équipe & administrateurs" },
-      { href: "/admin/settings/shopify", label: "Shopify" },
     ],
   },
 ];

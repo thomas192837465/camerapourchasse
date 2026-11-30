@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { addSubscriber } from "@/lib/subscribers";
 import { CONSENT_DECIDED_EVENT, consentDecided } from "@/lib/gtag";
 import { CloseIcon } from "./Icons";
@@ -20,9 +21,11 @@ export default function PromoPopup({ content }) {
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  // Jamais par-dessus la page de paiement.
+  const onCheckout = usePathname().startsWith("/commande");
 
   useEffect(() => {
-    if (content.promoPopupEnabled === false) return undefined;
+    if (content.promoPopupEnabled === false || onCheckout) return undefined;
     try {
       if (localStorage.getItem(SEEN_KEY)) {
         setShowFab(true);
@@ -56,7 +59,7 @@ export default function PromoPopup({ content }) {
       window.removeEventListener(CONSENT_DECIDED_EVENT, arm);
       clearTimeout(timer);
     };
-  }, [content.promoPopupEnabled]);
+  }, [content.promoPopupEnabled, onCheckout]);
 
   function markSeen() {
     try {
@@ -96,6 +99,8 @@ export default function PromoPopup({ content }) {
       setSubmitting(false);
     }
   }
+
+  if (onCheckout) return null;
 
   if (!open) {
     return showFab ? (

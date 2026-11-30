@@ -16,11 +16,14 @@
     "@fortawesome/free-brands-svg-icons": "^7.3.1",
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fortawesome/react-fontawesome": "^3.5.0",
+    "@stripe/react-stripe-js": "^7.1.0",
+    "@stripe/stripe-js": "^10.4.0",
     "firebase": "^12.18.0",
     "firebase-admin": "^14.4.0",
     "next": "^16.3.3",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "resend": "^6.28.1"
+    "resend": "^6.28.1",
+    "stripe": "^23.2.0"
   }
 }

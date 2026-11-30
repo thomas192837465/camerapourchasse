@@ -9,8 +9,8 @@ import { CartIcon } from "./Icons";
 import { formatPrice } from "@/lib/format";
 
 export default function CartView() {
-  const { items, total, updateQty, removeItem, isShopifyCart, hasMixedSources } = useCart();
-  const { goToCheckout, redirecting, error } = useCheckout();
+  const { items, total, updateQty, removeItem } = useCart();
+  const { goToCheckout } = useCheckout();
 
   if (!items.length) {
     return (
@@ -67,22 +67,8 @@ export default function CartView() {
             <span>{formatPrice(total)}</span>
           </div>
 
-          {hasMixedSources ? (
-            <div className="banner warning" style={{ marginTop: 14 }}>
-              Ton panier mélange des produits qui ne peuvent pas être commandés ensemble pour l'instant. Retire l'un
-              des deux groupes de produits pour continuer.
-            </div>
-          ) : null}
-          {error ? <div className="banner error" style={{ marginTop: 14 }}>{error}</div> : null}
-
-          <button
-            type="button"
-            className="btn btn-accent btn-lg btn-block"
-            style={{ marginTop: 18, opacity: hasMixedSources ? 0.5 : 1 }}
-            onClick={goToCheckout}
-            disabled={redirecting || hasMixedSources}
-          >
-            {redirecting ? "Redirection…" : isShopifyCart ? "Payer en ligne" : "Passer la commande"}
+          <button type="button" className="btn btn-accent btn-lg btn-block" style={{ marginTop: 18 }} onClick={goToCheckout}>
+            Payer en ligne
           </button>
         </div>
       </div>

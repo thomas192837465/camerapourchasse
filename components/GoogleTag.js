@@ -3,7 +3,6 @@ import {
   GOOGLE_ADS_ID,
   GA4_ID,
   CONSENT_MODE,
-  CHECKOUT_DOMAIN,
   CONSENT_STORAGE_KEY,
   googleTagEnabled,
 } from "@/lib/gtag";
@@ -13,9 +12,6 @@ import {
  *
  * Ne rend rien tant que NEXT_PUBLIC_GOOGLE_ADS_ID / NEXT_PUBLIC_GA4_ID ne sont pas
  * définis : aucun script tiers, aucun cookie, aucun impact sur les performances.
- *
- * `linker.domains` déclare wildtrail.fr et le domaine du checkout Shopify comme un
- * même ensemble de mesure, pour que le clic publicitaire soit rattaché à la vente.
  */
 export default function GoogleTag() {
   if (!googleTagEnabled) return null;
@@ -24,7 +20,7 @@ export default function GoogleTag() {
   const siteHost = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.wildtrail.fr")
     .replace(/^https?:\/\//, "")
     .replace(/\/.*$/, "");
-  const linkerDomains = [siteHost, CHECKOUT_DOMAIN].filter(Boolean);
+  const linkerDomains = [siteHost].filter(Boolean);
 
   const linkerConfig = linkerDomains.length
     ? `linker: { domains: ${JSON.stringify(linkerDomains)}, decorate_forms: true, accept_incoming: true },`

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { getOrderById, updateOrder, deleteOrder, ORDER_STATUSES } from "@/lib/orders";
 import { getProductById } from "@/lib/products";
+import { auth } from "@/lib/firebase";
+import { TRACKING_STAGES } from "@/lib/trackingStages";
 
 function CopyButton({ text, label = "Copier" }) {
   const [copied, setCopied] = useState(false);
@@ -50,6 +52,8 @@ export default function AdminOrderDetailPage() {
   const [saved, setSaved] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [supplierLinks, setSupplierLinks] = useState({});
+  const [sending, setSending] = useState(false);
+  const [notice, setNotice] = useState(null);
 
   useEffect(() => {
     getOrderById(id).then((o) => {
@@ -79,6 +83,35 @@ export default function AdminOrderDetailPage() {
     } finally {
       setSaving(false);
     }
+  }
+
+  // Suivi et e-mails au client : passent par le serveur (clés Resend et 17TRACK privées).
+  async function callTracking(body) {
+    setSending(true);
+    setNotice(null);
+    try {
+      const res = await fetch("/api/admin/orders/tracking", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken: await auth.currentUser?.getIdToken(), orderId: id, ...body }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      const fresh = await getOrderById(id);
+      setOrder(fresh);
+      setShipping(fresh.shipping);
+      setStatus(fresh.status);
+      setNotice({ message: data.message });
+    } catch (err) {
+      setNotice({ error: true, message: err.message || "Une erreur est survenue." });
+    } finally {
+      setSending(false);
+    }
+  }
+
+  function sendStage(stage) {
+    const { label } = TRACKING_STAGES[stage];
+    if (window.confirm(`Envoyer au client l'e-mail « ${label} » ?`)) callTracking({ stage });
   }
 
   // Pour une commande Shopify supprimée côté Shopify après coup (commande de test, par exemple) :
@@ -162,7 +195,10 @@ export default function AdminOrderDetailPage() {
           <tbody>
             {order.items?.map((it, i) => (
               <tr key={i}>
-                <td>{it.name}</td>
+                <td>
+                  {it.name}
+                  {it.supplierVariant ? <span className="form-hint" style={{ display: "block" }}>Version fournisseur : {it.supplierVariant}</span> : null}
+                </td>
                 <td>{it.variant || "—"}</td>
                 <td>{it.qty}</td>
                 <td>€{Number(it.price).toFixed(2).replace(".", ",")}</td>
@@ -179,6 +215,12 @@ export default function AdminOrderDetailPage() {
             ))}
           </tbody>
         </table>
+        {order.discount ? (
+          <div className="summary-row" style={{ marginTop: 14 }}>
+            <span>Code {order.discount.code}</span>
+            <span>-€{Number(order.discount.amount).toFixed(2).replace(".", ",")}</span>
+          </div>
+        ) : null}
         <div className="summary-row total" style={{ marginTop: 14 }}>
           <span>Total</span>
           <span>€{Number(order.total).toFixed(2).replace(".", ",")}</span>
@@ -188,8 +230,8 @@ export default function AdminOrderDetailPage() {
       <div className="admin-card">
         <h2>Statut & suivi</h2>
         <p className="form-hint" style={{ marginBottom: 14 }}>
-          {order.source === "shopify" ? "Commande importée de Shopify" : "Commande du site"} — statut et suivi
-          transporteur à renseigner manuellement.
+          {order.source === "shopify" ? "Commande importée de Shopify" : order.source === "stripe" ? "Commande payée par Stripe" : "Commande du site"}. Saisis le numéro de suivi AliExpress : le client est prévenu par
+          e-mail, puis à chaque étape si le suivi automatique est actif.
         </p>
         <div className="form-grid">
           <div className="form-field">
@@ -221,9 +263,39 @@ export default function AdminOrderDetailPage() {
             />
           </div>
         </div>
-        <button className="btn btn-primary" onClick={handleSave} disabled={saving}>
-          {saving ? "Enregistrement…" : saved ? "Enregistré ✓" : "Enregistrer"}
-        </button>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+          <button
+            className="btn btn-primary"
+            onClick={() => callTracking(shipping)}
+            disabled={sending || !shipping.trackingNumber?.trim()}
+          >
+            {sending ? "Envoi…" : "Enregistrer le suivi et prévenir le client"}
+          </button>
+          <button className="btn btn-outline" onClick={handleSave} disabled={saving}>
+            {saving ? "Enregistrement…" : saved ? "Enregistré ✓" : "Enregistrer sans e-mail"}
+          </button>
+        </div>
+        {notice ? (
+          <div className={`banner ${notice.error ? "error" : "warning"}`} role="status" style={{ marginTop: 14 }}>
+            {notice.message}
+          </div>
+        ) : null}
+
+        {order.shipping?.trackingNumber ? (
+          <>
+            <p className="form-hint" style={{ margin: "18px 0 8px" }}>
+              Envoyer l&apos;e-mail d&apos;une étape à la main (✓ = déjà envoyé) :
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+              {Object.entries(TRACKING_STAGES).map(([key, stage]) => (
+                <button key={key} type="button" className="btn btn-outline btn-sm" disabled={sending} onClick={() => sendStage(key)}>
+                  {stage.label}
+                  {order.trackingStages?.[key]?.status === "sent" ? " ✓" : ""}
+                </button>
+              ))}
+            </div>
+          </>
+        ) : null}
       </div>
 
       <div className="admin-card">

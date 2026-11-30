@@ -6850,6 +6850,10 @@ h1, h2, h3, h4, p {
 
 @media (max-width: 640px) {
   .container { padding: 0 16px; }
+  /* Page de paiement : un champ par ligne, rien ne dépasse de l'écran. */
+  .checkout-layout { grid-template-columns: minmax(0, 1fr); }
+  .checkout-layout .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .checkout-layout .form-field input { width: 100%; min-width: 0; }
   .section { padding: 52px 0; }
   .site-header .container { height: 64px; }
   .logo .logo-image { height: 36px; }

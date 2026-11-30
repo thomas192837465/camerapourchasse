@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { sendEmail, emailEnabled } from "@/lib/email";
 import { getSettings } from "@/lib/settings";
 import { wrapEmailTemplate } from "@/lib/emailTemplate";
-import { CHECKOUT_DOMAIN } from "@/lib/gtag";
 
 // Envoie le code de réduction promis par la popup d'accueil (voir components/PromoPopup.js).
 // L'inscription à la liste e-mail elle-même se fait côté client (lib/subscribers.js), comme pour
@@ -31,13 +30,8 @@ export async function POST(request) {
     const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "";
     const code = content.promoPopupCode || "BIENVENUE5";
 
-    // Applique directement le code (via le domaine Shopify du checkout) plutôt que de compter sur
-    // un copier-coller manuel — impossible à automatiser dans un e-mail (les clients mail
-    // suppriment tout JavaScript). Si le domaine n'est pas configuré (NEXT_PUBLIC_SHOPIFY_CHECKOUT_DOMAIN
-    // absent), le bouton retombe simplement sur la page produits, code à saisir à la main.
-    const applyUrl = CHECKOUT_DOMAIN
-      ? `https://${CHECKOUT_DOMAIN}/discount/${encodeURIComponent(code)}?redirect=${encodeURIComponent("/produits")}`
-      : `${siteUrl}/produits`;
+    // Le lien mémorise le code dans le navigateur (voir lib/cart-context.js) : pas de recopie.
+    const applyUrl = `${siteUrl}/produits?code=${encodeURIComponent(code)}`;
 
     const bodyHtml = `
       <h2 style="font-size:22px;font-weight:800;color:${accentColor};margin:0 0 12px;font-family:Arial,Helvetica,sans-serif;">Voici votre code promo !</h2>

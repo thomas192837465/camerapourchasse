@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { shopifyGidToDocId, getAllShopifyProductContent } from "@/lib/shopifyContent";
+import { getCatalogProducts } from "@/lib/catalog";
 
 export default function AdminShopifyProductsPage() {
   const [products, setProducts] = useState([]);
@@ -12,15 +13,11 @@ export default function AdminShopifyProductsPage() {
 
   useEffect(() => {
     Promise.all([
-      fetch("/api/shopify/products").then((r) => r.json()),
+      getCatalogProducts(),
       getAllShopifyProductContent(),
     ])
-      .then(([productsRes, contentMap]) => {
-        if (productsRes.error) {
-          setError(productsRes.error);
-        } else {
-          setProducts(productsRes.products);
-        }
+      .then(([list, contentMap]) => {
+        setProducts(list);
         setContent(contentMap);
       })
       .catch((err) => setError(err.message))
@@ -31,18 +28,17 @@ export default function AdminShopifyProductsPage() {
     <>
       <div className="admin-header">
         <div>
-          <h1>Produits Shopify</h1>
+          <h1>Fiches produits</h1>
           <p>
-            {loading ? "Chargement…" : `${products.length} produit(s)`} — le nom, le prix et le stock viennent de
-            Shopify. Clique sur un produit pour ajouter tes photos, la FAQ et le SEO.
+            {loading ? "Chargement…" : `${products.length} produit(s)`} — clique sur un produit
+            pour modifier son nom, son prix, ses photos, la FAQ et le SEO.
           </p>
         </div>
       </div>
 
       {error ? (
         <div className="banner error">
-          Impossible de charger les produits Shopify : {error}. Vérifie SHOPIFY_STORE_DOMAIN /
-          SHOPIFY_STOREFRONT_TOKEN dans .env.local.
+          Impossible de charger les produits : {error}
         </div>
       ) : null}
 
@@ -92,7 +88,7 @@ export default function AdminShopifyProductsPage() {
               ? "Chargement…"
               : error
                 ? null
-                : "Aucun produit trouvé — crée un produit dans Shopify et publie-le sur le canal Headless."}
+                : "Aucun produit dans le catalogue."}
           </p>
         )}
       </div>

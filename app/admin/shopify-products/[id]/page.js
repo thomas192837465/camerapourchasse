@@ -5,7 +5,8 @@ import { useParams } from "next/navigation";
 import ShopifyContentForm from "@/components/admin/ShopifyContentForm";
 import { getCategories } from "@/lib/categories";
 import { getSettings } from "@/lib/settings";
-import { shopifyGidToDocId, getShopifyProductContent, saveShopifyProductContent } from "@/lib/shopifyContent";
+import { getShopifyProductContent, saveShopifyProductContent } from "@/lib/shopifyContent";
+import { getCatalogProductById } from "@/lib/catalog";
 
 export default function EditShopifyProductPage() {
   const { id } = useParams();
@@ -18,18 +19,13 @@ export default function EditShopifyProductPage() {
 
   useEffect(() => {
     Promise.all([
-      fetch("/api/shopify/products").then((r) => r.json()),
+      getCatalogProductById(id),
       getShopifyProductContent(id),
       getCategories(),
       getSettings("general"),
     ])
-      .then(([productsRes, contentData, c, g]) => {
-        if (productsRes.error) {
-          setError(productsRes.error);
-        } else {
-          const found = productsRes.products.find((p) => shopifyGidToDocId(p.id) === id);
-          setShopifyProduct(found || null);
-        }
+      .then(([product, contentData, c, g]) => {
+        setShopifyProduct(product);
         setContent(contentData);
         setCategories(c);
         setGeneral(g);
@@ -44,13 +40,13 @@ export default function EditShopifyProductPage() {
 
   if (!ready) return <p>Chargement…</p>;
   if (error) return <div className="banner error">Erreur : {error}</div>;
-  if (!shopifyProduct) return <p>Produit Shopify introuvable (a-t-il été supprimé ou dépublié ?).</p>;
+  if (!shopifyProduct) return <p>Produit introuvable dans le catalogue.</p>;
 
   return (
     <>
       <div className="admin-header">
         <div>
-          <h1>Modifier « {shopifyProduct.title} »</h1>
+          <h1>Modifier « {content.shop.title} »</h1>
         </div>
       </div>
       <ShopifyContentForm

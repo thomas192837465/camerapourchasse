@@ -13,8 +13,8 @@ import { formatPrice } from "@/lib/format";
 import { getStoredDiscountCode } from "@/lib/discountCode";
 
 export default function CartDrawer({ content }) {
-  const { items, total, count, drawerOpen, closeDrawer, updateQty, removeItem, addItem, hasMixedSources } = useCart();
-  const { goToCheckout, redirecting, error } = useCheckout();
+  const { items, total, count, drawerOpen, closeDrawer, updateQty, removeItem, addItem } = useCart();
+  const { goToCheckout } = useCheckout();
   const [suggestions, setSuggestions] = useState([]);
   const [bundles, setBundles] = useState({});
   const [selectedBundleVariants, setSelectedBundleVariants] = useState({});
@@ -105,7 +105,7 @@ export default function CartDrawer({ content }) {
   }
 
   // Remises affichées : packs de quantité (déjà dans les prix des lignes) + code promo mémorisé
-  // (déduit par Shopify au paiement, affiché ici à titre indicatif).
+  // (vérifié au paiement, affiché ici à titre indicatif).
   const fullSubtotal = items.reduce(
     (sum, it) => sum + it.qty * (typeof it.fullPrice === "number" && it.fullPrice > it.price ? it.fullPrice : it.price),
     0
@@ -314,22 +314,8 @@ export default function CartDrawer({ content }) {
                 <span>Total{discountCode && promoValue ? " estimé" : ""}</span>
                 <span>{formatPrice(estimatedTotal)}</span>
               </div>
-              {hasMixedSources ? (
-                <div className="banner warning" style={{ marginBottom: 12 }}>
-                  Ton panier mélange des produits qui ne peuvent pas être commandés ensemble pour l'instant. Retire
-                  l'un des deux groupes de produits pour continuer.
-                </div>
-              ) : null}
-              {error ? <div className="banner error" style={{ marginBottom: 12 }}>{error}</div> : null}
-
-              <button
-                type="button"
-                className="btn btn-accent btn-lg btn-block"
-                onClick={goToCheckout}
-                disabled={redirecting || hasMixedSources}
-                style={{ opacity: hasMixedSources ? 0.5 : 1 }}
-              >
-                {redirecting ? "Redirection…" : "Finaliser ma commande"}
+              <button type="button" className="btn btn-accent btn-lg btn-block" onClick={goToCheckout}>
+                Finaliser ma commande
               </button>
               <PaymentIcons methods={content?.paymentMethods} />
               <div className="cart-drawer-trust-row">

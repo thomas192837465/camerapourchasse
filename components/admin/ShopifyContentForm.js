@@ -25,6 +25,17 @@ export default function ShopifyContentForm({ shopifyProduct, initialContent, cat
     setContent((c) => ({ ...c, [field]: value }));
   }
 
+  function setShop(field, value) {
+    setContent((c) => ({ ...c, shop: { ...c.shop, [field]: value } }));
+  }
+
+  function setVariant(index, field, value) {
+    setContent((c) => ({
+      ...c,
+      shop: { ...c.shop, variants: c.shop.variants.map((v, i) => (i === index ? { ...v, [field]: value } : v)) },
+    }));
+  }
+
   function updateListItem(field, index, value) {
     setContent((c) => ({ ...c, [field]: c[field].map((item, i) => (i === index ? value : item)) }));
   }
@@ -51,7 +62,14 @@ export default function ShopifyContentForm({ shopifyProduct, initialContent, cat
       const currentSlug = content.customSlug || shopifyProduct.handle;
       const formerSlugs = (content.formerSlugs || []).filter((s) => s && s !== currentSlug);
       if (savedSlug && savedSlug !== currentSlug && !formerSlugs.includes(savedSlug)) formerSlugs.push(savedSlug);
-      const toSave = { ...content, formerSlugs };
+      const variants = content.shop.variants.map((v) => ({
+        ...v,
+        price: Math.round(Number(v.price) * 100) / 100,
+        compareAtPrice: Math.round(Number(v.compareAtPrice || 0) * 100) / 100,
+      }));
+      if (!content.shop.title.trim()) throw new Error("Le nom du produit est obligatoire.");
+      if (variants.some((v) => !(v.price >= 0.5))) throw new Error("Chaque prix doit être d'au moins 0,50 €.");
+      const toSave = { ...content, formerSlugs, shop: { ...content.shop, variants } };
       await onSubmit(toSave);
       setContent(toSave);
       setSavedSlug(currentSlug);
@@ -64,31 +82,50 @@ export default function ShopifyContentForm({ shopifyProduct, initialContent, cat
     }
   }
 
-  const price = Number(shopifyProduct.priceRange.minVariantPrice.amount);
-
   return (
     <form onSubmit={handleSubmit}>
       <div className="admin-card">
-        <h2>Produit Shopify</h2>
+        <h2>Nom, description et prix</h2>
         <p className="form-hint" style={{ marginBottom: 10 }}>
-          Nom, prix et stock viennent de Shopify — modifiables uniquement là-bas.
+          Ce sont les informations affichées sur le site et facturées au paiement.
         </p>
-        <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
-          {shopifyProduct.featuredImage?.url ? (
-            <img
-              src={shopifyProduct.featuredImage.url}
-              alt=""
-              style={{ width: 64, height: 64, objectFit: "contain", border: "1px solid var(--border)", borderRadius: 8, background: "#fff" }}
-            />
-          ) : null}
-          <div>
-            <strong>{shopifyProduct.title}</strong>
-            <p className="form-hint">
-              €{price.toFixed(2).replace(".", ",")} ·{" "}
-              {shopifyProduct.availableForSale ? "En stock" : "Indisponible"}
-            </p>
+        <div className="form-grid">
+          <div className="form-field full">
+            <label>Nom du produit</label>
+            <input required value={content.shop.title} onChange={(e) => setShop("title", e.target.value)} />
+          </div>
+          <div className="form-field full">
+            <label>Description</label>
+            <textarea rows={8} value={content.shop.description} onChange={(e) => setShop("description", e.target.value)} />
           </div>
         </div>
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Version</th>
+              <th>Prix (€)</th>
+              <th>Prix barré (€)</th>
+              <th>En vente</th>
+            </tr>
+          </thead>
+          <tbody>
+            {content.shop.variants.map((v, i) => (
+              <tr key={v.id}>
+                <td>{v.title === "Default Title" ? "Version unique" : v.title}</td>
+                <td>
+                  <input type="number" required min="0.5" step="0.01" value={v.price} onChange={(e) => setVariant(i, "price", e.target.value)} />
+                </td>
+                <td>
+                  <input type="number" min="0" step="0.01" value={v.compareAtPrice || ""} onChange={(e) => setVariant(i, "compareAtPrice", e.target.value)} />
+                </td>
+                <td>
+                  <input type="checkbox" aria-label={`En vente : ${v.title}`} checked={v.availableForSale !== false} onChange={(e) => setVariant(i, "availableForSale", e.target.checked)} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="form-hint">Le prix barré ne s&apos;affiche que s&apos;il est supérieur au prix.</p>
       </div>
 
       <div className="admin-card">
@@ -155,7 +192,7 @@ export default function ShopifyContentForm({ shopifyProduct, initialContent, cat
             </span>
           </div>
           <div className="form-field full">
-            <label>Slug (URL) — laisser vide pour garder celui de Shopify ("{shopifyProduct.handle}")</label>
+            <label>Slug (URL) — laisser vide pour garder celui d&apos;origine ("{shopifyProduct.handle}")</label>
             <input
               value={content.customSlug}
               placeholder={shopifyProduct.handle}
@@ -164,7 +201,7 @@ export default function ShopifyContentForm({ shopifyProduct, initialContent, cat
             />
             <span className="form-hint">
               /produits/{content.customSlug || shopifyProduct.handle} — doit être unique parmi tous vos produits et
-              catégories. L&apos;adresse avec le slug Shopify d&apos;origine redirige toujours ici.
+              catégories. L&apos;adresse avec le slug d&apos;origine redirige toujours ici.
             </span>
           </div>
         </div>
@@ -190,7 +227,7 @@ export default function ShopifyContentForm({ shopifyProduct, initialContent, cat
         <p className="form-hint" style={{ marginBottom: 10 }}>
           Propose sur la fiche un produit en plus (case « Ajouter une carte SD ? ») ou un choix "Caméra seule" / "Pack", qui ajoute un second produit déjà publié sur le site
           (ex : une carte SD, potentiellement fournie par un fournisseur différent). Les deux produits sont ajoutés
-          au panier comme deux lignes Shopify distinctes, pour que chaque expédition garde son propre suivi.
+          au panier comme deux lignes distinctes.
         </p>
         <PackConfigEditor
           value={content.pack}
@@ -202,7 +239,7 @@ export default function ShopifyContentForm({ shopifyProduct, initialContent, cat
       <div className="admin-card">
         <h2>Photos du produit</h2>
         <p className="form-hint" style={{ marginBottom: 10 }}>
-          Tes propres photos pour la fiche produit du site (indépendantes de celles sur Shopify).
+          Tes propres photos pour la fiche produit du site.
         </p>
         <ImageUploader
           images={content.images}
@@ -372,7 +409,7 @@ export default function ShopifyContentForm({ shopifyProduct, initialContent, cat
           <label>Titre meta (balise &lt;title&gt;)</label>
           <input
             value={content.seo.metaTitle}
-            placeholder={shopifyProduct.title}
+            placeholder={content.shop.title}
             onChange={(e) => set("seo", { ...content.seo, metaTitle: e.target.value })}
           />
         </div>

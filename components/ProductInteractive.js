@@ -94,8 +94,7 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
     return (product.variants.find((v) => v.availableForSale) || product.variants[0]).id;
   });
   // Packs de quantité (1 / 2 / 3 caméras) : remise en % sur chaque caméra au-delà de 1.
-  // La même remise DOIT exister côté Shopify (remise automatique "dès 2 / dès 3 articles"),
-  // sinon le prix affiché ici et celui du paiement diffèrent — voir REFONTE_A_LIRE.md.
+  // La même formule est recalculée côté serveur au paiement (lib/pricing.js).
   const tiers = product.hideQtyTiers
     ? []
     : (qtyTiers || []).filter((t) => Number(t.qty) >= 1).sort((a, b) => a.qty - b.qty);

@@ -25,14 +25,15 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Commandes : création publique (checkout), lecture unitaire publique (confirmation, via l'ID
+    // Commandes : créées par le serveur après paiement (ou par le webhook admin), jamais par le
+    // navigateur d'un visiteur. Lecture unitaire publique (confirmation, via l'ID
     // aléatoire de la commande). Liste : admin, ou un client connecté pour SES PROPRES commandes
     // uniquement (l'espace "Mon compte" interroge toujours avec un filtre where("userId", "==", uid),
     // condition nécessaire pour que cette règle soit vérifiable par Firestore). Modification admin uniquement.
     match /orders/{orderId} {
       allow get: if true;
       allow list: if isAdmin() || (request.auth != null && resource.data.userId == request.auth.uid);
-      allow create: if true;
+      allow create: if isAdmin();
       allow update, delete: if isAdmin();
     }
 
