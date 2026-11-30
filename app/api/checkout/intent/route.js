@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { FieldValue } from "firebase-admin/firestore";
 import { CheckoutError, quoteCart } from "@/lib/pricing";
-import { adminAuth, adminDb } from "@/lib/firebaseAdmin";
+import { adminDb } from "@/lib/firebaseAdmin";
+import { verifyUser } from "@/lib/adminAuth";
 import { codeAlreadyUsed } from "@/lib/promoRedemption";
 import { stripe } from "@/lib/stripeServer";
 
@@ -38,10 +39,8 @@ export async function POST(request) {
       return NextResponse.json({ error: "Le montant a été mis à jour, vérifiez puis payez à nouveau.", quote }, { status: 409 });
     }
 
-    let userId = null;
-    if (body.idToken) {
-      userId = (await adminAuth().verifyIdToken(body.idToken).catch(() => null))?.uid || null;
-    }
+    // Client connecté : la commande apparaît dans « Mon compte ». Un échec ne bloque pas le paiement.
+    const userId = await verifyUser(body.idToken).catch(() => null);
 
     const db = adminDb();
     const orderRef = db.collection("orders").doc();
