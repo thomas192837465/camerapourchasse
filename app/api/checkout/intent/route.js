@@ -6,15 +6,17 @@ import { verifyUser } from "@/lib/adminAuth";
 import { codeAlreadyUsed } from "@/lib/promoRedemption";
 import { stripe } from "@/lib/stripeServer";
 
-const FIELDS = ["name", "email", "phone", "address", "city", "postalCode", "country"];
+const FIELDS = ["firstName", "lastName", "email", "phone", "address", "city", "postalCode", "country"];
 
 function readCustomer(input) {
   const customer = {};
   for (const field of FIELDS) {
     const value = String(input?.[field] ?? "").trim().slice(0, 200);
-    if (!value) throw new CheckoutError("Merci de remplir toutes vos coordonnées.");
+    if (!value) throw new CheckoutError("Merci de remplir toutes vos coordonnées, dont votre prénom et votre nom.");
     customer[field] = value;
   }
+  // Nom complet : celui utilisé par l'admin, les e-mails et l'adresse à coller chez le fournisseur.
+  customer.name = `${customer.firstName} ${customer.lastName}`;
   if (!/^[^\s@/]+@[^\s@/]+\.[^\s@/]+$/.test(customer.email)) throw new CheckoutError("Adresse e-mail invalide.");
   customer.email = customer.email.toLowerCase();
   return customer;

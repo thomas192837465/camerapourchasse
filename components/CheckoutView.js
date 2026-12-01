@@ -18,7 +18,8 @@ const stripePromise = PUBLISHABLE_KEY ? loadStripe(PUBLISHABLE_KEY) : null;
 const FORM_STORAGE_KEY = "wt_checkout_form";
 
 const emptyForm = {
-  name: "",
+  firstName: "",
+  lastName: "",
   email: "",
   phone: "",
   address: "",
@@ -85,9 +86,11 @@ export default function CheckoutView() {
 
   useEffect(() => {
     if (!user) return;
+    const [first = "", ...rest] = (user.displayName || "").trim().split(/\s+/);
     setForm((f) => ({
       ...f,
-      name: f.name || user.displayName || "",
+      firstName: f.firstName || first,
+      lastName: f.lastName || rest.join(" "),
       email: f.email || user.email || "",
     }));
   }, [user]);
@@ -154,6 +157,7 @@ export default function CheckoutView() {
     if (!stripe || !elements || !quote || paying) return;
     setError("");
     setPaying(true);
+    const fullName = `${form.firstName.trim()} ${form.lastName.trim()}`;
 
     try {
       const { error: fieldError } = await elements.submit();
@@ -192,7 +196,7 @@ export default function CheckoutView() {
           return_url: `${window.location.origin}/commande/confirmation/${data.orderId}`,
           payment_method_data: {
             billing_details: {
-              name: form.name,
+              name: fullName,
               email: form.email,
               phone: form.phone,
               ...(isFrance
@@ -217,9 +221,13 @@ export default function CheckoutView() {
         <div className="form-card">
           <h2>Coordonnées & livraison</h2>
           <div className="form-grid">
-            <div className="form-field full">
-              <label htmlFor="name">Nom complet</label>
-              <input id="name" required autoComplete="name" value={form.name} onChange={set("name")} />
+            <div className="form-field">
+              <label htmlFor="firstName">Prénom</label>
+              <input id="firstName" required pattern=".*\S.*" title="Indiquez votre prénom" autoComplete="given-name" value={form.firstName} onChange={set("firstName")} />
+            </div>
+            <div className="form-field">
+              <label htmlFor="lastName">Nom</label>
+              <input id="lastName" required pattern=".*\S.*" title="Indiquez votre nom" autoComplete="family-name" value={form.lastName} onChange={set("lastName")} />
             </div>
             <div className="form-field">
               <label htmlFor="email">E-mail</label>
