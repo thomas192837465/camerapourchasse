@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { LogoMarkIcon, CartIcon, UserIcon, ChevronDownIcon, MenuIcon, CloseIcon } from "./Icons";
+import { LogoMarkIcon, CartIcon, UserIcon, ChevronDownIcon, MenuIcon, CloseIcon, SearchIcon } from "./Icons";
 import { useCart } from "@/lib/cart-context";
 import { cloudinaryTransform } from "@/lib/cloudinaryUrl";
 
@@ -58,7 +58,18 @@ export default function Header({ content, categories = [], navItems = [], produc
           )}
         </Link>
 
-        <nav className="main-nav">
+        {/* Recherche : envoie vers /produits?q=… (recherche sur le nom des produits). */}
+        <form className="header-search" action="/produits" method="get" role="search">
+          <label htmlFor="header-q" className="sr-only">
+            Rechercher un produit
+          </label>
+          <input id="header-q" type="search" name="q" placeholder="Rechercher une caméra, des jumelles, une veste chauffante…" />
+          <button type="submit" aria-label="Rechercher">
+            <SearchIcon />
+          </button>
+        </form>
+
+        <nav className={`main-nav${hasRayons ? " main-nav--rayons" : ""}`}>
           {(productsDropdown || hasRayons) && categories.length ? (
             <div className="nav-dropdown">
               <Link href="/produits">
@@ -142,8 +153,50 @@ export default function Header({ content, categories = [], navItems = [], produc
         </div>
       </div>
 
+      {hasRayons ? (
+        <nav className="rayons-bar" aria-label="Rayons">
+          <div className="rayons-bar-inner">
+            {categories.map((rayon) => (
+              <div key={rayon.id} className="rayons-bar-item">
+                <Link href={`/produits/${rayon.slug}`}>
+                  {rayon.name}
+                  {rayon.children?.length ? <ChevronDownIcon /> : null}
+                </Link>
+                {rayon.children?.length ? (
+                  <div className="rayons-bar-panel">
+                    {rayon.children.map((sub) => (
+                      <Link key={sub.id} href={`/produits/${sub.slug}`}>
+                        {sub.name}
+                      </Link>
+                    ))}
+                    <Link href={`/produits/${rayon.slug}`} className="rayons-bar-all">
+                      Tout le rayon {rayon.name}
+                    </Link>
+                  </div>
+                ) : null}
+              </div>
+            ))}
+            <span className="rayons-bar-spacer" />
+            {navItems.map((item) => (
+              <Link key={item.id} href={item.href || "#"} className="rayons-bar-extra">
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      ) : null}
+
       {mobileOpen ? (
         <nav className="mobile-nav" aria-label="Menu mobile">
+          <form className="header-search header-search--mobile" action="/produits" method="get" role="search">
+            <label htmlFor="mobile-q" className="sr-only">
+              Rechercher un produit
+            </label>
+            <input id="mobile-q" type="search" name="q" placeholder="Rechercher un produit" />
+            <button type="submit" aria-label="Rechercher">
+              <SearchIcon />
+            </button>
+          </form>
           {(productsDropdown || hasRayons) && categories.length ? (
             <details className="mobile-nav-group">
               <summary>

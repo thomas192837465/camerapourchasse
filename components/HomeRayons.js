@@ -12,7 +12,7 @@ export default function HomeRayons({ rayons, counts = {}, title = "Nos rayons" }
 
   return (
     <div className="container">
-      <section className="section home-rayons">
+      <section className="section home-rayons" style={{ paddingTop: 48 }}>
         <h2 className="section-title">{title}</h2>
         <div className="rayons-grid">
           {rayons.map((rayon) => (

@@ -4,7 +4,7 @@ import { productCategoryIds } from "@/lib/productUrl";
 import { getPublishedProducts } from "@/lib/products";
 import { pageMetadata } from "@/lib/metadata";
 import { buildFaqJsonLd } from "@/lib/schema";
-import Hero from "@/components/Hero";
+import HomeShopHero from "@/components/HomeShopHero";
 import TechPromise from "@/components/TechPromise";
 import HomeUsage from "@/components/HomeUsage";
 import HomeRayons from "@/components/HomeRayons";
@@ -126,9 +126,7 @@ export default async function HomePage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       ) : null}
 
-      <Hero content={content} rating={globalRating} />
-
-      <TechPromise items={content.homeFeatures?.length ? content.homeFeatures : content.features} />
+      <HomeShopHero content={content} rating={globalRating} />
 
       <HomeRayons rayons={rayons} counts={rayonCounts} title={content.homeRayonsTitle || "Nos rayons"} />
 
@@ -140,7 +138,7 @@ export default async function HomePage() {
               <h2 className="section-title">{content.homeBestTitle || content.bestSellersTitle}</h2>
             </div>
             <Link href="/produits" className="section-link">
-              Voir toute la gamme <ChevronRightIcon />
+              Tout le catalogue <ChevronRightIcon />
             </Link>
           </div>
           {bestSellers.length ? (
@@ -151,9 +149,11 @@ export default async function HomePage() {
         </section>
       </div>
 
+      <TrustBadges items={content.trustBadges} />
+
       <HomeUsage content={content} categories={categories} />
 
-      <HomeStory content={content} fallbackImage={content.heroBackgroundImage} />
+      <TechPromise items={content.homeFeatures?.length ? content.homeFeatures : content.features} />
 
       <TestimonialsSection
         title={content.testimonialsTitle}
@@ -161,7 +161,7 @@ export default async function HomePage() {
         testimonials={content.testimonials}
       />
 
-      <TrustBadges items={content.trustBadges} />
+      <HomeStory content={content} fallbackImage={content.heroBackgroundImage} />
 
       {showHomeBlocks ? (
         <div className="container">
