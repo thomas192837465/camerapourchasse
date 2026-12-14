@@ -7460,3 +7460,7 @@ h1, h2, h3, h4, p {
 .home-rayons .section-title::after {
   margin-left: 0;
 }
+.shop-hero-tile:not(.shop-hero-tile--dark) {
+  background: var(--card);
+  border: 1px solid var(--border);
+}

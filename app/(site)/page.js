@@ -1,5 +1,5 @@
 import { getSettings } from "@/lib/settings";
-import { getSiteCategories, buildCategoryTree, categoryScopes } from "@/lib/categories";
+import { getSiteCategories, buildCategoryTree, categoryScopes, isInFilters } from "@/lib/categories";
 import { productCategoryIds } from "@/lib/productUrl";
 import { getPublishedProducts } from "@/lib/products";
 import { pageMetadata } from "@/lib/metadata";
@@ -58,9 +58,17 @@ export default async function HomePage() {
   ]);
 
   // Rangées complètes de 4 sur l'accueil (le lien "Voir toute la gamme" mène au reste).
-  const allBestSellers = allProducts.filter((p) => p.isBestSeller);
-  const bestSellers =
-    allBestSellers.length > 4 ? allBestSellers.slice(0, Math.floor(allBestSellers.length / 4) * 4) : allBestSellers;
+  // Produits phares : d'abord ceux cochés « Best-seller » (les seuls à porter le badge), puis le
+  // reste du catalogue pour compléter une rangée de 4 (ou 8) — le badge reste rare, l'accueil plein.
+  const flagged = allProducts.filter((p) => p.isBestSeller);
+  // Complément pris hors catégories retirées des filtres (ex : accessoires, cartes SD).
+  const listedSlugs = new Set(categories.filter(isInFilters).map((c) => c.slug));
+  const featuredPool = [
+    ...flagged,
+    ...allProducts.filter((p) => !p.isBestSeller && productCategoryIds(p).some((c) => listedSlugs.has(c))),
+  ];
+  const featuredCount = flagged.length > 4 ? 8 : 4;
+  const bestSellers = featuredPool.slice(0, Math.min(featuredCount, Math.floor(featuredPool.length / 4) * 4 || featuredPool.length));
 
   // Note globale affichée dans le hero : moyenne pondérée des VRAIS avis de toutes les fiches
   // produit (rien d'inventé — si aucun avis, la ligne n'est pas affichée).
