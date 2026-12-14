@@ -4,7 +4,7 @@ import { productCategoryIds } from "@/lib/productUrl";
 import { getPublishedProducts } from "@/lib/products";
 import { pageMetadata } from "@/lib/metadata";
 import { buildFaqJsonLd } from "@/lib/schema";
-import HomeShopHero from "@/components/HomeShopHero";
+import HomeShopHero, { HomeTools } from "@/components/HomeShopHero";
 import TechPromise from "@/components/TechPromise";
 import HomeUsage from "@/components/HomeUsage";
 import HomeRayons from "@/components/HomeRayons";
@@ -67,8 +67,7 @@ export default async function HomePage() {
     ...flagged,
     ...allProducts.filter((p) => !p.isBestSeller && productCategoryIds(p).some((c) => listedSlugs.has(c))),
   ];
-  const featuredCount = flagged.length > 4 ? 8 : 4;
-  const bestSellers = featuredPool.slice(0, Math.min(featuredCount, Math.floor(featuredPool.length / 4) * 4 || featuredPool.length));
+  const bestSellers = featuredPool.slice(0, 6);
 
   // Note globale affichée dans le hero : moyenne pondérée des VRAIS avis de toutes les fiches
   // produit (rien d'inventé — si aucun avis, la ligne n'est pas affichée).
@@ -85,12 +84,22 @@ export default async function HomePage() {
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "";
 
-  // Rayons de l'accueil + nombre de produits par rayon (sous-catégories comprises).
+  // Rayons de l'accueil + photo de couverture (1re photo produit du rayon, sous-catégories comprises).
   const rayons = buildCategoryTree(categories);
   const scopes = categoryScopes(categories);
-  const rayonCounts = Object.fromEntries(
-    rayons.map((r) => [r.slug, allProducts.filter((p) => productCategoryIds(p).some((c) => scopes[r.slug].includes(c))).length])
+  const firstImage = (p) => p.images?.find((i) => i.url && i.type !== "video")?.url;
+  const rayonCovers = Object.fromEntries(
+    rayons.map((r) => [
+      r.slug,
+      firstImage(allProducts.find((p) => firstImage(p) && productCategoryIds(p).some((c) => scopes[r.slug].includes(c))) || {}),
+    ])
   );
+
+  // Rangée « promotions » : produits avec un prix barré, plus grosse économie d'abord.
+  const promos = allProducts
+    .filter((p) => p.compareAtPrice > p.price)
+    .sort((a, b) => b.compareAtPrice - b.price - (a.compareAtPrice - a.price))
+    .slice(0, 6);
 
   // Version machine-readable des signaux de confiance affichés dans la section "Expertise &
   // Confiance" — uniquement des faits réels (coordonnées saisies dans l'admin, note calculée à
@@ -136,21 +145,34 @@ export default async function HomePage() {
 
       <HomeShopHero content={content} rating={globalRating} />
 
-      <HomeRayons rayons={rayons} counts={rayonCounts} title={content.homeRayonsTitle || "Nos rayons"} />
+      <HomeRayons rayons={rayons} covers={rayonCovers} title={content.homeRayonsTitle || "Nos rayons"} />
+
+      <HomeTools content={content} />
+
+      {promos.length ? (
+        <div className="container">
+          <section className="home-rail">
+            <div className="home-rail-head">
+              <h2 className="home-rail-title">Nos promotions</h2>
+              <Link href="/produits" className="home-rail-link">
+                Voir tout <ChevronRightIcon />
+              </Link>
+            </div>
+            <ProductGrid products={promos} className="cols-6" />
+          </section>
+        </div>
+      ) : null}
 
       <div className="container">
-        <section className="section">
-          <div className="section-head-row">
-            <div>
-              {content.homeBestEyebrow ? <p className="eyebrow">{content.homeBestEyebrow}</p> : null}
-              <h2 className="section-title">{content.homeBestTitle || content.bestSellersTitle}</h2>
-            </div>
-            <Link href="/produits" className="section-link">
-              Tout le catalogue <ChevronRightIcon />
+        <section className="home-rail">
+          <div className="home-rail-head">
+            <h2 className="home-rail-title">{content.homeBestTitle || content.bestSellersTitle || "Nos best-sellers"}</h2>
+            <Link href="/produits" className="home-rail-link">
+              Voir tout <ChevronRightIcon />
             </Link>
           </div>
           {bestSellers.length ? (
-            <ProductGrid products={bestSellers} />
+            <ProductGrid products={bestSellers} className="cols-6" />
           ) : (
             <p style={{ color: "var(--ink-soft)" }}>Aucun produit en vedette pour le moment.</p>
           )}

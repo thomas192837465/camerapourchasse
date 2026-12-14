@@ -1,52 +1,33 @@
 import Link from "next/link";
 import { cloudinaryTransform } from "@/lib/cloudinaryUrl";
-import { ChevronRightIcon } from "./Icons";
 
 /**
- * « Nos rayons » sur l'accueil : une tuile par rayon (catégorie sans parent), avec ses
- * sous-catégories et le nombre de produits. N'apparaît que si au moins un rayon a des
- * sous-catégories : tant que le catalogue est plat, l'accueil reste comme avant.
+ * « Nos rayons » de l'accueil, façon magasin spécialiste (14/12/2026) : une rangée de tuiles
+ * carrées, photo sur fond clair et nom du rayon dessous. Photo : celle du rayon dans l'admin,
+ * sinon la première photo produit du rayon (`covers`). Affiché dès qu'il y a 2 rayons.
  */
-export default function HomeRayons({ rayons, counts = {}, title = "Nos rayons" }) {
-  if (!rayons.some((r) => r.children?.length)) return null;
+export default function HomeRayons({ rayons, covers = {}, title = "Nos rayons" }) {
+  if (rayons.length < 2) return null;
 
   return (
     <div className="container">
-      <section className="section home-rayons" style={{ paddingTop: 48 }}>
-        <h2 className="section-title">{title}</h2>
-        <div className="rayons-grid">
-          {rayons.map((rayon) => (
-            <article key={rayon.slug} className="rayon-card">
-              <Link href={`/produits/${rayon.slug}`} className="rayon-card-media" tabIndex={-1} aria-hidden="true">
-                {rayon.image?.url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={cloudinaryTransform(rayon.image.url, "w_640,h_400,c_fill,q_auto,f_auto")} alt="" loading="lazy" />
-                ) : null}
+      <section className="home-rayons">
+        <h2 className="home-rail-title">{title}</h2>
+        <div className="rayons-tiles">
+          {rayons.map((rayon) => {
+            const img = rayon.image?.url || covers[rayon.slug];
+            return (
+              <Link key={rayon.slug} href={`/produits/${rayon.slug}`} className="rayon-tile">
+                <span className="rayon-tile-media">
+                  {img ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={cloudinaryTransform(img, "w_400,h_400,c_pad,b_white,q_auto,f_auto")} alt="" loading="lazy" />
+                  ) : null}
+                </span>
+                <span className="rayon-tile-name">{rayon.name}</span>
               </Link>
-              <div className="rayon-card-body">
-                <h3>
-                  <Link href={`/produits/${rayon.slug}`}>{rayon.name}</Link>
-                </h3>
-                {counts[rayon.slug] ? (
-                  <p className="rayon-card-count">
-                    {counts[rayon.slug]} produit{counts[rayon.slug] > 1 ? "s" : ""}
-                  </p>
-                ) : null}
-                {rayon.children?.length ? (
-                  <ul>
-                    {rayon.children.slice(0, 5).map((sub) => (
-                      <li key={sub.slug}>
-                        <Link href={`/produits/${sub.slug}`}>{sub.name}</Link>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
-                <Link href={`/produits/${rayon.slug}`} className="rayon-card-link">
-                  Voir le rayon <ChevronRightIcon />
-                </Link>
-              </div>
-            </article>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>

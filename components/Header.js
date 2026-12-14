@@ -16,6 +16,8 @@ export default function Header({ content, categories = [], navItems = [], produc
 
   // Des rayons avec sous-catégories → méga-menu en colonnes ; sinon la liste simple d'avant.
   const hasRayons = categories.some((c) => c.children?.length);
+  // Barre des rayons « magasin » sous la recherche : dès qu'il y a au moins 2 rayons.
+  const showBar = hasRayons || categories.length >= 2;
 
   const announcements = (content.announcementText || "")
     .split("·")
@@ -69,7 +71,7 @@ export default function Header({ content, categories = [], navItems = [], produc
           </button>
         </form>
 
-        <nav className={`main-nav${hasRayons ? " main-nav--rayons" : ""}`}>
+        <nav className={`main-nav${showBar ? " main-nav--rayons" : ""}`}>
           {(productsDropdown || hasRayons) && categories.length ? (
             <div className="nav-dropdown">
               <Link href="/produits">
@@ -153,7 +155,7 @@ export default function Header({ content, categories = [], navItems = [], produc
         </div>
       </div>
 
-      {hasRayons ? (
+      {showBar ? (
         <nav className="rayons-bar" aria-label="Rayons">
           <div className="rayons-bar-inner">
             {categories.map((rayon) => (

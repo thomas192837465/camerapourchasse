@@ -7464,3 +7464,158 @@ h1, h2, h3, h4, p {
   background: var(--card);
   border: 1px solid var(--border);
 }
+
+/* ─── Accueil « magasin spécialiste » (inspiration Esprit Padel, 14/12/2026) ─────────── */
+.shop-hero {
+  grid-template-columns: 1fr;
+}
+.shop-hero-banner {
+  min-height: 420px;
+}
+.home-rail-title {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(26px, 2.6vw, 34px);
+  line-height: 1;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.home-rayons {
+  padding: 56px 0 8px;
+}
+.home-rayons .home-rail-title {
+  margin-bottom: 22px;
+}
+.rayons-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 20px;
+}
+.rayon-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.rayon-tile-media {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--radius-md);
+  background: #fff;
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.rayon-tile-media img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+.rayon-tile:hover .rayon-tile-media {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.rayon-tile-name {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.home-tools {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  padding: 48px 0 8px;
+}
+.home-tool {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 170px;
+  padding: 26px;
+  border-radius: var(--radius-lg);
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  transition: transform 0.15s ease;
+}
+.home-tool:hover {
+  transform: translateY(-2px);
+}
+.home-tool--dark {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: #fff;
+}
+.home-tool--dark .shop-hero-tile-eyebrow {
+  color: var(--accent);
+}
+.home-tool .shop-hero-tile-title {
+  font-size: 26px;
+}
+.home-tool-cta {
+  margin-top: auto;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--accent-ink);
+}
+.home-tool--dark .home-tool-cta {
+  color: var(--accent);
+}
+.home-rail {
+  padding: 56px 0 8px;
+}
+.home-rail-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.home-rail-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--accent-ink);
+}
+.home-rail-link svg {
+  width: 14px;
+  height: 14px;
+}
+.product-grid.cols-6 {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 14px;
+}
+.product-grid.cols-6 .product-body {
+  padding: 12px;
+}
+.product-grid.cols-6 .product-body h3 {
+  font-size: 14px;
+}
+.product-grid.cols-6 .price {
+  font-size: 20px;
+}
+@media (max-width: 1200px) {
+  .product-grid.cols-6 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+@media (max-width: 960px) {
+  .home-tools {
+    grid-template-columns: 1fr;
+  }
+  .rayons-tiles {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 12px;
+  }
+  .product-grid.cols-6 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

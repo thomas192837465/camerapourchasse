@@ -8,18 +8,38 @@ import { StarIcon } from "./Icons";
  * Tuiles : `content.homeTiles` ([{ eyebrow, title, href }]) si renseigné, sinon le guide de choix
  * (bouton secondaire de l'admin) et les guides du blog.
  */
+export function homeTools(content) {
+  if (content.homeTiles?.length) return content.homeTiles.slice(0, 3);
+  return [
+    content.heroSecondaryText
+      ? { eyebrow: "Guide de choix", title: content.heroSecondaryText, href: content.heroSecondaryHref || "/produits", cta: "Je choisis" }
+      : null,
+    { eyebrow: "Conseils", title: "Guides d'achat et comparatifs", href: "/blog", cta: "Lire les guides" },
+    { eyebrow: "Une question ?", title: "On vous conseille avant l'achat", href: "/contact", cta: "Nous écrire" },
+  ].filter(Boolean);
+}
+
+export function HomeTools({ content }) {
+  const tools = homeTools(content);
+  return (
+    <div className="container">
+      <section className="home-tools">
+        {tools.map((tile, i) => (
+          <Link key={i} href={tile.href || "/produits"} className={`home-tool${i === 0 ? " home-tool--dark" : ""}`}>
+            {tile.eyebrow ? <span className="shop-hero-tile-eyebrow">{tile.eyebrow}</span> : null}
+            <span className="shop-hero-tile-title">{tile.title}</span>
+            <span className="home-tool-cta">{tile.cta || "Découvrir"} →</span>
+          </Link>
+        ))}
+      </section>
+    </div>
+  );
+}
+
 export default function HomeShopHero({ content, rating }) {
   const bgImage = content.heroBackgroundImage?.url || content.heroImage?.url;
   const title = content.homeHeroTitle || content.heroTitle;
   const subtitle = content.homeHeroSubtitle || content.heroSubtitle;
-  const tiles = content.homeTiles?.length
-    ? content.homeTiles.slice(0, 2)
-    : [
-        content.heroSecondaryText
-          ? { eyebrow: "Guide de choix", title: content.heroSecondaryText, href: content.heroSecondaryHref || "/produits" }
-          : null,
-        { eyebrow: "Conseils", title: "Guides d'achat et comparatifs", href: "/blog" },
-      ].filter(Boolean);
 
   return (
     <section className="container shop-hero">
@@ -30,7 +50,7 @@ export default function HomeShopHero({ content, rating }) {
             src={bgImage}
             alt={content.heroBackgroundImage?.alt || ""}
             fill
-            sizes="(max-width: 960px) 100vw, 66vw"
+            sizes="100vw"
             priority
           />
         ) : null}
@@ -54,14 +74,6 @@ export default function HomeShopHero({ content, rating }) {
             </p>
           ) : null}
         </div>
-      </div>
-      <div className="shop-hero-tiles">
-        {tiles.map((tile, i) => (
-          <Link key={i} href={tile.href || "/produits"} className={`shop-hero-tile${i === 0 ? " shop-hero-tile--dark" : ""}`}>
-            {tile.eyebrow ? <span className="shop-hero-tile-eyebrow">{tile.eyebrow}</span> : null}
-            <span className="shop-hero-tile-title">{tile.title}</span>
-          </Link>
-        ))}
       </div>
     </section>
   );
