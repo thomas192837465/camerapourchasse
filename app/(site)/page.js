@@ -1,11 +1,13 @@
 import { getSettings } from "@/lib/settings";
-import { getSiteCategories } from "@/lib/categories";
+import { getSiteCategories, buildCategoryTree, categoryScopes } from "@/lib/categories";
+import { productCategoryIds } from "@/lib/productUrl";
 import { getPublishedProducts } from "@/lib/products";
 import { pageMetadata } from "@/lib/metadata";
 import { buildFaqJsonLd } from "@/lib/schema";
 import Hero from "@/components/Hero";
 import TechPromise from "@/components/TechPromise";
 import HomeUsage from "@/components/HomeUsage";
+import HomeRayons from "@/components/HomeRayons";
 import HomeStory from "@/components/HomeStory";
 import ProductGrid from "@/components/ProductGrid";
 import TrustBadges from "@/components/TrustBadges";
@@ -75,6 +77,13 @@ export default async function HomePage() {
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "";
 
+  // Rayons de l'accueil + nombre de produits par rayon (sous-catégories comprises).
+  const rayons = buildCategoryTree(categories);
+  const scopes = categoryScopes(categories);
+  const rayonCounts = Object.fromEntries(
+    rayons.map((r) => [r.slug, allProducts.filter((p) => productCategoryIds(p).some((c) => scopes[r.slug].includes(c))).length])
+  );
+
   // Version machine-readable des signaux de confiance affichés dans la section "Expertise &
   // Confiance" — uniquement des faits réels (coordonnées saisies dans l'admin, note calculée à
   // partir des vrais avis) : jamais de champ inventé pour remplir le schema.
@@ -120,6 +129,8 @@ export default async function HomePage() {
       <Hero content={content} rating={globalRating} />
 
       <TechPromise items={content.homeFeatures?.length ? content.homeFeatures : content.features} />
+
+      <HomeRayons rayons={rayons} counts={rayonCounts} title={content.homeRayonsTitle || "Nos rayons"} />
 
       <div className="container">
         <section className="section">

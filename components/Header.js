@@ -14,6 +14,9 @@ export default function Header({ content, categories = [], navItems = [], produc
     setMobileOpen(false);
   }
 
+  // Des rayons avec sous-catégories → méga-menu en colonnes ; sinon la liste simple d'avant.
+  const hasRayons = categories.some((c) => c.children?.length);
+
   const announcements = (content.announcementText || "")
     .split("·")
     .map((t) => t.trim())
@@ -56,19 +59,41 @@ export default function Header({ content, categories = [], navItems = [], produc
         </Link>
 
         <nav className="main-nav">
-          {productsDropdown && categories.length ? (
+          {(productsDropdown || hasRayons) && categories.length ? (
             <div className="nav-dropdown">
               <Link href="/produits">
                 {productsLabel} <ChevronDownIcon />
               </Link>
-              <div className="nav-dropdown-panel">
-                {categories.map((cat) => (
-                  <Link key={cat.id} href={`/produits/${cat.slug}`}>
-                    {cat.name}
+              {hasRayons ? (
+                <div className="nav-dropdown-panel nav-mega-panel">
+                  <div className="nav-mega-grid">
+                    {categories.map((rayon) => (
+                      <div key={rayon.id} className="nav-mega-col">
+                        <Link href={`/produits/${rayon.slug}`} className="nav-mega-title">
+                          {rayon.name}
+                        </Link>
+                        {(rayon.children || []).map((sub) => (
+                          <Link key={sub.id} href={`/produits/${sub.slug}`}>
+                            {sub.name}
+                          </Link>
+                        ))}
+                      </div>
+                    ))}
+                  </div>
+                  <Link href="/produits" className="nav-mega-all">
+                    {productsAllLabel}
                   </Link>
-                ))}
-                <Link href="/produits">{productsAllLabel}</Link>
-              </div>
+                </div>
+              ) : (
+                <div className="nav-dropdown-panel">
+                  {categories.map((cat) => (
+                    <Link key={cat.id} href={`/produits/${cat.slug}`}>
+                      {cat.name}
+                    </Link>
+                  ))}
+                  <Link href="/produits">{productsAllLabel}</Link>
+                </div>
+              )}
             </div>
           ) : (
             <Link href="/produits">{productsLabel}</Link>
@@ -119,17 +144,33 @@ export default function Header({ content, categories = [], navItems = [], produc
 
       {mobileOpen ? (
         <nav className="mobile-nav" aria-label="Menu mobile">
-          {productsDropdown && categories.length ? (
+          {(productsDropdown || hasRayons) && categories.length ? (
             <details className="mobile-nav-group">
               <summary>
                 {productsLabel} <ChevronDownIcon />
               </summary>
               <div className="mobile-nav-sublinks">
-                {categories.map((cat) => (
-                  <Link key={cat.id} href={`/produits/${cat.slug}`} onClick={closeMobile}>
-                    {cat.name}
-                  </Link>
-                ))}
+                {categories.map((cat) =>
+                  cat.children?.length ? (
+                    <details key={cat.id} className="mobile-nav-rayon">
+                      <summary>
+                        {cat.name} <ChevronDownIcon />
+                      </summary>
+                      <Link href={`/produits/${cat.slug}`} onClick={closeMobile}>
+                        Tout le rayon {cat.name}
+                      </Link>
+                      {cat.children.map((sub) => (
+                        <Link key={sub.id} href={`/produits/${sub.slug}`} onClick={closeMobile}>
+                          {sub.name}
+                        </Link>
+                      ))}
+                    </details>
+                  ) : (
+                    <Link key={cat.id} href={`/produits/${cat.slug}`} onClick={closeMobile}>
+                      {cat.name}
+                    </Link>
+                  )
+                )}
                 <Link href="/produits" onClick={closeMobile}>
                   {productsAllLabel}
                 </Link>

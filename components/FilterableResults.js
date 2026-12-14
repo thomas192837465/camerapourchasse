@@ -12,7 +12,7 @@ import { productCategoryIds } from "@/lib/productUrl";
  * Sur une page catégorie (/produits/{slug}), changer de catégorie reste une vraie navigation
  * vers la page de l'autre catégorie.
  */
-export default function FilterableResults({ categories, allLabel, products, lockedCategory, initialCategories = [], initialMaxPrice = 500 }) {
+export default function FilterableResults({ categories, scopes = {}, allLabel, products, lockedCategory, initialCategories = [], priceCeil = 500, initialMaxPrice = priceCeil }) {
   const router = useRouter();
   const [selected, setSelected] = useState(lockedCategory ? [lockedCategory] : initialCategories);
   const [maxPrice, setMaxPrice] = useState(initialMaxPrice);
@@ -22,7 +22,7 @@ export default function FilterableResults({ categories, allLabel, products, lock
     const params = new URLSearchParams(window.location.search);
     if (nextCategories.length) params.set("categorie", nextCategories.join(","));
     else params.delete("categorie");
-    if (nextMax < 500) params.set("max", String(nextMax));
+    if (nextMax < priceCeil) params.set("max", String(nextMax));
     else params.delete("max");
     const qs = params.toString();
     window.history.replaceState(null, "", `/produits${qs ? `?${qs}` : ""}`);
@@ -60,9 +60,11 @@ export default function FilterableResults({ categories, allLabel, products, lock
       products.filter((p) => {
         if (typeof p.price === "number" && p.price > maxPrice) return false;
         if (lockedCategory || !selected.length) return true;
-        return productCategoryIds(p).some((c) => selected.includes(c));
+        // Un rayon coché inclut les produits de ses sous-catégories.
+        const wanted = new Set(selected.flatMap((s) => scopes[s] || [s]));
+        return productCategoryIds(p).some((c) => wanted.has(c));
       }),
-    [products, selected, maxPrice, lockedCategory]
+    [products, selected, maxPrice, lockedCategory, scopes]
   );
 
   return (
@@ -75,6 +77,7 @@ export default function FilterableResults({ categories, allLabel, products, lock
         selectedCategories={selected}
         onToggleCategory={toggleCategory}
         maxPrice={maxPrice}
+        priceCeil={priceCeil}
         onMaxPrice={changeMaxPrice}
       />
       <ResultsView products={visible} />

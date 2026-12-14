@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { slugify, slugifyTyping } from "@/lib/products";
+import { getCategories } from "@/lib/categories";
 import { TrashIcon } from "@/components/Icons";
 import SingleImageField from "./SingleImageField";
 import ContentBlocksEditor from "./ContentBlocksEditor";
@@ -14,6 +15,7 @@ const emptyCategory = {
   visible: true,
   inFilters: true,
   showInNav: true,
+  parentId: "",
   h1: "",
   intro: "",
   formerSlugs: [],
@@ -29,6 +31,17 @@ export default function CategoryForm({ initialCategory, onSubmit, onDelete }) {
   const [formerText, setFormerText] = useState(() => (initialCategory?.formerSlugs || []).join(", "));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [allCategories, setAllCategories] = useState([]);
+
+  useEffect(() => {
+    getCategories().then(setAllCategories).catch(() => setAllCategories([]));
+  }, []);
+
+  // Rayons possibles : toute catégorie sans parent, sauf elle-même (deux niveaux maximum).
+  const parentOptions = allCategories.filter(
+    (c) => !c.parentId && c.slug !== category.slug && c.id !== initialCategory?.id
+  );
+  const hasChildren = allCategories.some((c) => c.parentId && c.parentId === initialCategory?.slug);
 
   function set(field, value) {
     setCategory((c) => ({ ...c, [field]: value }));
@@ -96,6 +109,26 @@ export default function CategoryForm({ initialCategory, onSubmit, onDelete }) {
             />
             <span className="form-hint">
               Slugs séparés par des virgules : /produits/ancien-slug redirige définitivement vers cette catégorie.
+            </span>
+          </div>
+          <div className="form-field">
+            <label>Rayon parent</label>
+            <select
+              value={category.parentId || ""}
+              disabled={hasChildren}
+              onChange={(e) => set("parentId", e.target.value)}
+            >
+              <option value="">— Aucun : c&apos;est un rayon —</option>
+              {parentOptions.map((c) => (
+                <option key={c.id} value={c.slug}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+            <span className="form-hint">
+              {hasChildren
+                ? "Cette catégorie est un rayon qui a déjà des sous-catégories : elle ne peut pas être rangée dans un autre rayon."
+                : "Choisir un rayon range cette catégorie dessous (menu, fil d'Ariane, filtres). Son adresse ne change pas."}
             </span>
           </div>
           <div className="form-field">

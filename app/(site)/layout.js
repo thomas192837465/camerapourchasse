@@ -1,5 +1,5 @@
 import { getSettings } from "@/lib/settings";
-import { getSiteCategories } from "@/lib/categories";
+import { getSiteCategories, buildCategoryTree } from "@/lib/categories";
 import { getRecentPosts } from "@/lib/posts";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
@@ -49,7 +49,7 @@ export default async function SiteLayout({ children }) {
     <>
       <Header
         content={shellContent}
-        categories={navCategories}
+        categories={buildCategoryTree(navCategories)}
         navItems={navigation.items}
         productsLabel={navigation.productsLabel || "Nos caméras"}
         productsAllLabel={navigation.productsAllLabel || "Toutes les caméras"}

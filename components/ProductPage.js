@@ -1,5 +1,5 @@
 import { getRelatedProducts, getBundledVariant, getPublishedProducts } from "@/lib/products";
-import { getCategoryBySlug } from "@/lib/categories";
+import { getSiteCategories, categoryAncestors } from "@/lib/categories";
 import { getSettings } from "@/lib/settings";
 import { defaultContent } from "@/lib/defaults";
 import { pageMetadata } from "@/lib/metadata";
@@ -22,8 +22,8 @@ export function productMetadata(product) {
 
 /** Fiche produit complète. */
 export default async function ProductPage({ product }) {
-  const [category, related, seo, content, bundle, legal, navigation] = await Promise.all([
-    getCategoryBySlug(product.categoryId),
+  const [siteCategories, related, seo, content, bundle, legal, navigation] = await Promise.all([
+    getSiteCategories(),
     // Produit sans catégorie (« aucune ») : on propose le reste de la gamme.
     product.categoryId && product.categoryId !== "aucune"
       ? getRelatedProducts(product.categoryId, product.id, 24)
@@ -36,11 +36,15 @@ export default async function ProductPage({ product }) {
   ]);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "";
+  const category = siteCategories.find((c) => c.slug === product.categoryId) || null;
+  // Fil d'Ariane : rayon(s) parent(s) puis la catégorie du produit.
+  const categoryPath = category ? [...categoryAncestors(category, siteCategories), category] : [];
 
   return (
     <ProductDetail
       product={product}
       category={category}
+      categoryPath={categoryPath}
       related={related}
       siteName={seo.siteTitle}
       siteUrl={siteUrl}

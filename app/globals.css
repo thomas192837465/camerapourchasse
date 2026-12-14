@@ -7011,3 +7011,175 @@ h1, h2, h3, h4, p {
   .blog-product-card-text { -webkit-line-clamp: 2; }
   .blog-product-card-foot .btn { width: 100%; }
 }
+
+/* ─── Rayons (refonte 14/12/2026) ─────────────────────────────────────────────────────────── */
+
+/* Méga-menu : un rayon par colonne, ses sous-catégories dessous. */
+.nav-dropdown-panel.nav-mega-panel {
+  width: min(960px, 92vw);
+  padding: 20px 24px 14px;
+}
+.nav-mega-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 18px 24px;
+}
+.nav-mega-col {
+  display: flex;
+  flex-direction: column;
+}
+.nav-dropdown-panel .nav-mega-title {
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+.nav-mega-col a:not(.nav-mega-title) {
+  padding: 6px 8px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.nav-dropdown-panel .nav-mega-all {
+  margin-top: 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+  color: var(--accent-ink);
+}
+
+/* Menu mobile : un rayon dépliable dans « Nos produits ». */
+.mobile-nav-rayon summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+.mobile-nav-rayon summary::-webkit-details-marker {
+  display: none;
+}
+.mobile-nav-rayon a {
+  display: block;
+  padding: 8px 0 8px 14px;
+}
+
+/* Fil d'Ariane à plusieurs niveaux. */
+.breadcrumb .breadcrumb-step {
+  display: contents;
+}
+
+/* Tuiles de sous-catégories en haut d'une page rayon. */
+.subcategory-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0 28px;
+}
+.subcategory-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px 8px 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+.subcategory-tile:hover {
+  border-color: var(--accent);
+}
+.subcategory-tile img {
+  width: 48px;
+  height: 32px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+}
+.subcategory-tile:not(:has(img)) {
+  padding-left: 16px;
+}
+
+/* Filtres : sous-catégories en retrait sous leur rayon. */
+.filter-checkbox.filter-checkbox--sub {
+  padding-left: 22px;
+  font-size: 0.93em;
+}
+
+/* « Nos rayons » sur l'accueil. */
+.rayons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 20px;
+}
+.rayon-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.rayon-card-media {
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: var(--green-50);
+}
+.rayon-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.rayon-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 18px 18px;
+  flex: 1;
+}
+.rayon-card-body h3 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 1.3rem;
+  text-transform: uppercase;
+}
+.rayon-card-body h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+.rayon-card-count {
+  margin: 0;
+  color: var(--ink-faint);
+  font-size: 0.9rem;
+}
+.rayon-card-body ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rayon-card-body li a {
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+.rayon-card-body li a:hover {
+  color: var(--accent-ink);
+}
+.rayon-card-link {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+  color: var(--accent-ink);
+  text-decoration: none;
+}

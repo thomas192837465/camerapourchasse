@@ -69,7 +69,7 @@ export default async function ProductsPage({ searchParams }) {
       pricingBlocks={content.produitsPricingBlocks}
       comparison={{ title: content.comparisonTitle, rows: content.comparisonRows, products: allProducts }}
       listingLabel={navigation.productsLabel || "Nos caméras"}
-      initialMaxPrice={Number.isFinite(maxPrice) ? maxPrice : 500}
+      initialMaxPrice={Number.isFinite(maxPrice) ? maxPrice : undefined}
       allLabel={content.produitsFiltersAllLabel || "Toutes nos caméras"}
     />
   );

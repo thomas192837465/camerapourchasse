@@ -6,7 +6,7 @@ import TestimonialsSection from "./TestimonialsSection";
 import { ProductKeyStats, ProductReviews, ProductBrandPromise, ProductFaq, ProductFinalCta } from "./ProductSections";
 import { productPath } from "@/lib/productUrl";
 
-export default function ProductDetail({ product, category, related, siteName, siteUrl = "", bundle, testimonials, trustBadges, brandPoints, contactEmail, qtyTiers, promo, texts = {}, listingLabel = "Nos caméras" }) {
+export default function ProductDetail({ product, category, categoryPath, related, siteName, siteUrl = "", bundle, testimonials, trustBadges, brandPoints, contactEmail, qtyTiers, promo, texts = {}, listingLabel = "Nos caméras" }) {
   const productUrl = `${siteUrl}${productPath(product)}`;
   const faq = (product.faq || []).filter((f) => f.question && f.answer);
   const validReviews = (product.reviews || []).filter((r) => r.name && r.text);
@@ -63,7 +63,7 @@ export default function ProductDetail({ product, category, related, siteName, si
   const breadcrumbItems = [
     { name: "Accueil", url: `${siteUrl}/` },
     { name: listingLabel, url: `${siteUrl}/produits` },
-    ...(category ? [{ name: category.name, url: `${siteUrl}/produits/${category.slug}` }] : []),
+    ...(categoryPath || (category ? [category] : [])).map((c) => ({ name: c.name, url: `${siteUrl}/produits/${c.slug}` })),
     { name: product.name, url: productUrl },
   ];
 
@@ -103,12 +103,12 @@ export default function ProductDetail({ product, category, related, siteName, si
           <Link href="/">Accueil</Link>
           <span className="sep">/</span>
           <Link href="/produits">{listingLabel}</Link>
-          {category ? (
-            <>
+          {(categoryPath || (category ? [category] : [])).map((c) => (
+            <span key={c.slug} className="breadcrumb-step">
               <span className="sep">/</span>
-              <Link href={`/produits/${category.slug}`}>{category.name}</Link>
-            </>
-          ) : null}
+              <Link href={`/produits/${c.slug}`}>{c.name}</Link>
+            </span>
+          ))}
           <span className="sep">/</span>
           <span className="current">{product.name}</span>
         </nav>

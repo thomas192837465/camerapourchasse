@@ -1,5 +1,5 @@
 import { notFound, permanentRedirect } from "next/navigation";
-import { getCategories, isVisible } from "@/lib/categories";
+import { getCategories, isVisible, categoryAncestors, descendantSlugs, buildCategoryTree } from "@/lib/categories";
 import { getProductBySlug, getPublishedProducts } from "@/lib/products";
 import { getSettings } from "@/lib/settings";
 import { getPostBySlug } from "@/lib/posts";
@@ -57,7 +57,7 @@ export async function generateMetadata({ params }) {
     title: category.seo?.metaTitle || category.name,
     description:
       category.seo?.metaDescription ||
-      `Découvrez notre sélection ${category.name} : caméras de chasse HD, discrètes et performantes.`,
+      `Découvrez notre sélection ${category.name} chez WildTrail.`,
     images: category.image?.url ? [category.image.url] : undefined,
   });
 }
@@ -69,8 +69,13 @@ export default async function CategoryOrProductPage({ params, searchParams }) {
   if (redirectTo) permanentRedirect(redirectTo);
 
   if (category) {
+    // Page d'un rayon : ses produits + ceux de toutes ses sous-catégories.
+    const scope = [category.slug, ...descendantSlugs(category, categories)];
+    const ancestors = categoryAncestors(category, categories);
+    const subcategories = buildCategoryTree(categories).find((r) => r.slug === category.slug)?.children
+      || categories.filter((c) => c.parentId === category.slug);
     const [products, navigation, content] = await Promise.all([
-      getPublishedProducts({ categoryIds: [category.slug], excludePromo: true }),
+      getPublishedProducts({ categoryIds: scope, excludePromo: true }),
       getSettings("navigation"),
       getSettings("content"),
     ]);
@@ -83,6 +88,8 @@ export default async function CategoryOrProductPage({ params, searchParams }) {
         title={category.h1 || category.name}
         intro={category.intro}
         category={category}
+        ancestors={ancestors}
+        subcategories={subcategories}
         listingLabel={navigation.productsLabel || "Nos caméras"}
         allLabel={content.produitsFiltersAllLabel || "Toutes nos caméras"}
         siteUrl={process.env.NEXT_PUBLIC_SITE_URL || ""}
