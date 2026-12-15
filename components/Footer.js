@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { LogoMarkIcon } from "./Icons";
-import { cloudinaryTransform } from "@/lib/cloudinaryUrl";
+import BrandLogo from "./BrandLogo";
+import PaymentIcons from "./PaymentIcons";
 import { addSubscriber } from "@/lib/subscribers";
 import { CONSENT_MODE, OPEN_CONSENT_EVENT } from "@/lib/gtag";
 
@@ -54,83 +54,100 @@ export default function Footer({ content }) {
     }
   }
 
+  const shop = [
+    ["Vêtements militaires", "/produits/vetements-militaires"],
+    ["Rangers et chaussures", "/produits/chaussures-militaires"],
+    ["Équipement tactique", "/produits/equipement-tactique"],
+    ["Survie", "/produits/survie"],
+    ["Bivouac", "/produits/bivouac"],
+    ["Camouflage et affût", "/produits/camouflage-affut"],
+    ["Optique et caméras", "/produits/optique-cameras"],
+    ["Tous les produits", "/produits"],
+  ];
+  const guides = [
+    ["Bien choisir ses rangers", "/blog/rangers-comment-choisir"],
+    ["Composer un kit de survie", "/blog/kit-survie-contenu"],
+    ["Tous nos guides", "/blog"],
+  ];
+  const help = [
+    ["Nous contacter", "/contact"],
+    ["Livraison", "/livraison"],
+    ["Retours et remboursements", "/cgv"],
+    ["Qui sommes-nous", "/notre-histoire"],
+  ];
+  const col = (title, links) => (
+    <div className="ft-col">
+      <h4>{title}</h4>
+      <ul>
+        {links.map(([label, href]) => (
+          <li key={href}>
+            <Link href={href}>{label}</Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+
   return (
-    <footer className="site-footer">
-      <div className="container footer-grid">
-        <div className="footer-brand">
-          <Link href="/" className="logo footer-logo">
-            {content.logoImageLight?.url ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                className="logo-image"
-                src={cloudinaryTransform(content.logoImageLight.url, "h_96,q_auto,f_auto")}
-                alt={content.logoImageLight.alt || content.logoImage?.alt || ""}
-              />
-            ) : content.logoImage?.url ? (
-              // Logo principal recoloré en blanc par CSS (voir .logo-image-invert) tant qu'aucune
-              // version "fond sombre" n'est envoyée dans l'admin.
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                className="logo-image logo-image-invert"
-                src={cloudinaryTransform(content.logoImage.url, "h_96,q_auto,f_auto")}
-                alt={content.logoImage.alt || ""}
-              />
-            ) : (
-              <>
-                <span className="logo-mark">
-                  <LogoMarkIcon />
-                </span>
-                <span className="logo-text">
-                  <span className="line1" style={{ color: "#fff" }}>{content.logoLine1}</span>
-                  <span className="line2" style={{ color: "var(--accent)" }}>{content.logoLine2}</span>
-                </span>
-              </>
-            )}
-          </Link>
-          <p>{content.footerDescription}</p>
+    <footer className="ft">
+      <div className="ft-trust">
+        <div className="container ft-trust-inner">
+          <div><strong>Livraison offerte</strong><span>dès 90 € d&apos;achat, avec suivi</span></div>
+          <div><strong>30 jours</strong><span>pour changer d&apos;avis</span></div>
+          <div><strong>Paiement sécurisé</strong><span>par carte bancaire</span></div>
+          <div><strong>SAV en France</strong><span>réponse par e-mail</span></div>
         </div>
+      </div>
 
-        <div className="footer-dynamic-columns">
-          {(content.footerColumns || []).map((col) => (
-            <div key={col.id}>
-              <h4>{col.title}</h4>
-              <ul>
-                {col.links.map((link) => (
-                  <li key={link.id}>
-                    <Link href={link.href || "#"}>{link.label}</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        <div>
-          <h4>Légal</h4>
-          <ul>
-            <li><Link href="/mentions-legales">Mentions légales</Link></li>
-            <li><Link href="/cgv">CGV &amp; Politique de retour</Link></li>
-            <li><Link href="/livraison">Politique de livraison</Link></li>
-            <li><CookiePreferencesLink /></li>
-          </ul>
-        </div>
-
-        <div className="footer-newsletter">
-          <h4>{content.newsletterTitle}</h4>
+      <div className="ft-news">
+        <div className="container ft-news-inner">
+          <div>
+            <h3>Conseils, nouveautés et bons plans</h3>
+            <p>Un e-mail de temps en temps : nos nouveaux guides, les arrivages et les offres. Désinscription en un clic.</p>
+          </div>
           {subscribed ? (
-            <p className="footer-newsletter-thanks">Merci ! Vous êtes bien inscrit(e).</p>
+            <p className="ft-news-thanks">Merci, votre inscription est bien prise en compte.</p>
           ) : (
-            <form onSubmit={handleSubscribe}>
-              <input type="email" name="email" required placeholder="Votre e-mail" aria-label="E-mail" />
-              <button type="submit" className="btn btn-primary" disabled={submitting}>
-                {submitting ? "Envoi…" : "S'inscrire"}
+            <form onSubmit={handleSubscribe} className="ft-news-form">
+              <input type="email" name="email" required placeholder="Votre adresse e-mail" aria-label="E-mail" />
+              <button type="submit" disabled={submitting}>
+                {submitting ? "Envoi…" : "Je m'inscris"}
               </button>
-              {error ? <p className="footer-newsletter-thanks" style={{ color: "var(--gold)" }}>{error}</p> : null}
+              {error ? <p className="ft-news-error">{error}</p> : null}
             </form>
           )}
         </div>
       </div>
-      <div className="footer-bottom">
-        <div>© {new Date().getFullYear()} {content.logoLine1} (KREA) — {content.logoLine2}. Tous droits réservés.</div>
+
+      <div className="container ft-main">
+        <div className="ft-brand">
+          <Link href="/" className="logo footer-logo" aria-label="WildTrail, accueil">
+            <BrandLogo light />
+          </Link>
+          <p>{content.footerDescription}</p>
+          <Link href="/notre-histoire" className="ft-more">
+            Découvrir notre démarche →
+          </Link>
+        </div>
+        {col("La boutique", shop)}
+        {col("Guides et conseils", guides)}
+        {col("Aide", help)}
+        <div className="ft-col">
+          <h4>Informations</h4>
+          <ul>
+            <li><Link href="/mentions-legales">Mentions légales</Link></li>
+            <li><Link href="/cgv">Conditions générales de vente</Link></li>
+            <li><Link href="/livraison">Politique de livraison</Link></li>
+            <li><CookiePreferencesLink /></li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="ft-bottom">
+        <div className="container ft-bottom-inner">
+          <span>© {new Date().getFullYear()} WildTrail. Tous droits réservés.</span>
+          <PaymentIcons methods={["cb", "visa", "mastercard"]} />
+        </div>
       </div>
     </footer>
   );

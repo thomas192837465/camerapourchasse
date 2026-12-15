@@ -5,10 +5,15 @@ import ContentBlocks from "./ContentBlocks";
 import TestimonialsSection from "./TestimonialsSection";
 import { ProductKeyStats, ProductReviews, ProductBrandPromise, ProductFaq, ProductFinalCta } from "./ProductSections";
 import { productPath } from "@/lib/productUrl";
+import ProductGallery from "./ProductGallery";
+import ProductBuyBox from "./ProductBuyBox";
+import ProductStory from "./ProductStory";
 
-export default function ProductDetail({ product, category, categoryPath, related, siteName, siteUrl = "", bundle, testimonials, trustBadges, brandPoints, contactEmail, qtyTiers, promo, texts = {}, listingLabel = "Nos caméras" }) {
+export default function ProductDetail({ story, bundleProducts = [], product, category, categoryPath, related, siteName, siteUrl = "", bundle, testimonials, trustBadges, brandPoints, contactEmail, qtyTiers, promo, texts = {}, listingLabel = "Nos caméras" }) {
   const productUrl = `${siteUrl}${productPath(product)}`;
-  const faq = (product.faq || []).filter((f) => f.question && f.answer);
+  const faq = [...(story?.faq || []), ...(product.faq || [])].filter((f) => f.question && f.answer);
+  // Produits du catalogue (hors caméras Shopify) : nouvelle fiche (galerie, choix taille/couleur, guide).
+  const isCatalog = Boolean(product.options);
   const validReviews = (product.reviews || []).filter((r) => r.name && r.text);
   const featuredImage = product.seo?.featuredImage?.url;
   const galleryImages = (product.images || []).filter((i) => i.url && i.type !== "video").map((i) => i.url);
@@ -113,25 +118,42 @@ export default function ProductDetail({ product, category, categoryPath, related
           <span className="current">{product.name}</span>
         </nav>
 
-        <ProductInteractive product={product} bundle={bundle} trustBadges={trustBadges} qtyTiers={qtyTiers} promo={promo} texts={texts} />
-
+        {isCatalog ? (
+          <section className="pdp">
+            <ProductGallery
+              images={product.images}
+              colors={product.options?.colors || []}
+              name={product.name}
+              badges={product.compareAtPrice > product.price ? [`-${Math.round((1 - product.price / product.compareAtPrice) * 100)} %`] : []}
+            />
+            <ProductBuyBox product={product} qtyTiers={qtyTiers} texts={texts} bundle={bundleProducts} sizeGuide={story?.sizeGuide} />
+          </section>
+        ) : (
+          <ProductInteractive product={product} bundle={bundle} trustBadges={trustBadges} qtyTiers={qtyTiers} promo={promo} texts={texts} />
+        )}
       </main>
 
-      <ProductKeyStats product={product} T={texts} />
+      {isCatalog ? (
+        <ProductStory product={product} content={story} faq={product.faq || []} />
+      ) : (
+        <>
+          <ProductKeyStats product={product} T={texts} />
 
-      {product.blocks?.length ? (
-        <div className="container">
-          <ContentBlocks blocks={product.blocks} />
-        </div>
-      ) : null}
+          {product.blocks?.length ? (
+            <div className="container">
+              <ContentBlocks blocks={product.blocks} />
+            </div>
+          ) : null}
 
-      <ProductReviews product={product} T={texts} />
+          <ProductReviews product={product} T={texts} />
 
-      <ProductBrandPromise points={brandPoints} T={texts} />
+          <ProductBrandPromise points={brandPoints} T={texts} />
 
-      <ProductFaq faq={faq} contactEmail={contactEmail} T={texts} />
+          <ProductFaq faq={faq} contactEmail={contactEmail} T={texts} />
 
-      <ProductFinalCta product={product} T={texts} />
+          <ProductFinalCta product={product} T={texts} />
+        </>
+      )}
 
       {related.length ? (
         <section className="section">
@@ -142,7 +164,7 @@ export default function ProductDetail({ product, category, categoryPath, related
         </section>
       ) : null}
 
-      {!validReviews.length ? (
+      {!validReviews.length && !isCatalog ? (
         <TestimonialsSection title={testimonials?.title} rating={testimonials?.rating} testimonials={testimonials?.items} />
       ) : null}
     </>

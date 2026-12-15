@@ -9,7 +9,7 @@ export const revalidate = 60;
 export function generateMetadata() {
   return pageMetadata("/mentions-legales", {
     title: "Mentions légales",
-    description: "Mentions légales du site.",
+    description: "Mentions légales de WildTrail : éditeur du site, hébergeur, propriété intellectuelle, données personnelles et cookies.",
   });
 }
 

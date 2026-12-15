@@ -1,53 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import ProductGrid from "./ProductGrid";
-import { GridIcon, ListIcon } from "./Icons";
 
-const PAGE_SIZE = 9;
+const PAGE_SIZE = 12;
 
+// Grille de résultats, 12 produits par page puis « Voir plus » (le tri et les filtres vivent dans
+// FilterableResults, qui remonte ce composant à chaque changement pour revenir en haut de liste).
 export default function ResultsView({ products }) {
-  const [view, setView] = useState("grid");
-  const [page, setPage] = useState(1);
+  const [shown, setShown] = useState(PAGE_SIZE);
+  const list = products.slice(0, shown);
 
-  // Sur mobile, la vue grille (2 colonnes serrées) est moins lisible que la liste — bascule le
-  // réglage par défaut uniquement au premier rendu client, pour ne jamais désynchroniser du HTML
-  // déjà envoyé par le serveur (qui ignore la largeur d'écran du visiteur).
-  useEffect(() => {
-    if (window.innerWidth <= 640) setView("list");
-  }, []);
-
-  const pageCount = Math.max(1, Math.ceil(products.length / PAGE_SIZE));
-  const currentPage = Math.min(page, pageCount);
-  const pageProducts = products.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  if (!products.length) {
+    return <p className="shop-empty">Aucun produit ne correspond à cette sélection.</p>;
+  }
 
   return (
     <section>
-      <div className="results-header">
-        <p className="results-count">Affichage de {products.length} résultat{products.length > 1 ? "s" : ""}</p>
-        <div className="view-toggle">
-          <button className={view === "grid" ? "active" : ""} onClick={() => setView("grid")} aria-label="Vue grille">
-            <GridIcon />
+      <ProductGrid products={list} className="cols-4" />
+      {products.length > shown ? (
+        <div className="shop-more">
+          <p>
+            {shown} sur {products.length} produits
+          </p>
+          <button type="button" className="btn btn-outline" onClick={() => setShown(shown + PAGE_SIZE)}>
+            Voir plus de produits
           </button>
-          <button className={view === "list" ? "active" : ""} onClick={() => setView("list")} aria-label="Vue liste">
-            <ListIcon />
-          </button>
-        </div>
-      </div>
-
-      {pageProducts.length ? (
-        <ProductGrid products={pageProducts} className={view === "list" ? "list-view" : "cols-3"} />
-      ) : (
-        <p style={{ color: "var(--ink-soft)" }}>Aucun produit ne correspond à ces filtres.</p>
-      )}
-
-      {pageCount > 1 ? (
-        <div className="pagination">
-          {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
-            <button key={n} className={n === currentPage ? "active" : ""} onClick={() => setPage(n)}>
-              {n}
-            </button>
-          ))}
         </div>
       ) : null}
     </section>

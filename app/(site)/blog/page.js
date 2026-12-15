@@ -14,7 +14,7 @@ export const revalidate = 60;
 export async function generateMetadata() {
   return pageMetadata("/blog", {
     title: "Blog",
-    description: "Conseils, guides et actualités sur les caméras de chasse : autonomie, installation, réglementation.",
+    description: "Guides et conseils WildTrail : choisir ses rangers, sa tenue militaire, son équipement tactique, de survie ou de bivouac, et l'entretenir.",
   });
 }
 

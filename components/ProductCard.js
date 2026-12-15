@@ -10,7 +10,9 @@ import { productPath } from "@/lib/productUrl";
 
 export default function ProductCard({ product }) {
   const { addItem } = useCart();
-  const image = product.images?.find((img) => img.url && img.type !== "video")?.url;
+  const photos = (product.images || []).filter((img) => img.url && img.type !== "video");
+  const image = photos[0]?.url;
+  const image2 = photos[1]?.url;
   const hasDiscount = product.compareAtPrice > product.price;
   const discountPct = hasDiscount ? Math.round((1 - product.price / product.compareAtPrice) * 100) : 0;
 
@@ -48,16 +50,22 @@ export default function ProductCard({ product }) {
             fill
             sizes="(max-width: 640px) 45vw, 280px"
             style={{ objectFit: "contain" }}
+            className="product-thumb-main"
           />
         ) : (
           <CameraIcon strokeWidth="1.1" />
         )}
+        {image2 ? (
+          <Image src={image2} alt="" fill sizes="(max-width: 640px) 45vw, 280px" style={{ objectFit: image2.includes("/demo-photos/s/") ? "cover" : "contain" }} className={`product-thumb-alt${image2.includes("/demo-photos/s/") ? " is-scene" : ""}`} />
+        ) : null}
       </Link>
       <div className="product-body">
         <h3>
           <Link href={href}>{product.name}</Link>
         </h3>
-        <TrustRating average={product.rating?.average || 0} count={product.rating?.count || 0} size="sm" />
+        {product.rating?.count ? (
+          <TrustRating average={product.rating.average || 0} count={product.rating.count} size="sm" />
+        ) : null}
         <div className="product-card-bottom">
           <div className="price">
             {formatPrice(product.price)}

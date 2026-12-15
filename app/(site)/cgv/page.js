@@ -9,7 +9,7 @@ export const revalidate = 60;
 export function generateMetadata() {
   return pageMetadata("/cgv", {
     title: "Conditions Générales de Vente",
-    description: "Conditions générales de vente du site.",
+    description: "Conditions générales de vente de WildTrail : commande, prix, paiement sécurisé, livraison, droit de rétractation, retours et garanties.",
   });
 }
 

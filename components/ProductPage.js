@@ -5,6 +5,7 @@ import { defaultContent } from "@/lib/defaults";
 import { pageMetadata } from "@/lib/metadata";
 import { productPath } from "@/lib/productUrl";
 import ProductDetail from "@/components/ProductDetail";
+import { getProductContent } from "@/lib/productContent";
 
 /** Métadonnées d'une fiche produit (servie sur /produits/{slug}, voir lib/productUrl.js). */
 export function productMetadata(product) {
@@ -36,6 +37,11 @@ export default async function ProductPage({ product }) {
   ]);
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "";
+  // Contenu éditorial (usages, conseils, FAQ) et compléments « souvent achetés ensemble ».
+  const story = getProductContent(product.slug);
+  const bundleProducts = story?.bundleWith?.length
+    ? (await getPublishedProducts({})).filter((p) => story.bundleWith.includes(p.slug)).slice(0, 3)
+    : [];
   const category = siteCategories.find((c) => c.slug === product.categoryId) || null;
   // Fil d'Ariane : rayon(s) parent(s) puis la catégorie du produit.
   const categoryPath = category ? [...categoryAncestors(category, siteCategories), category] : [];
@@ -49,6 +55,8 @@ export default async function ProductPage({ product }) {
       siteName={seo.siteTitle}
       siteUrl={siteUrl}
       bundle={bundle}
+      story={story}
+      bundleProducts={bundleProducts}
       trustBadges={content.trustBadges}
       brandPoints={content.homeStoryPoints}
       contactEmail={legal.email}

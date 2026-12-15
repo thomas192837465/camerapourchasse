@@ -1,6 +1,7 @@
 import Link from "next/link";
 import FilterableResults from "./FilterableResults";
 import ContentBlocks from "./ContentBlocks";
+import CategoryGuide from "./CategoryGuide";
 import ProductComparisonTable from "./ProductComparisonTable";
 import { buildFaqJsonLd } from "@/lib/schema";
 import { renderRichText } from "@/lib/richText";
@@ -45,14 +46,9 @@ export default function ProductListing({
   // des deux blocs de contenu SEO ajoutés autour du tableau comparatif.
   const faqJsonLd = category ? buildFaqJsonLd(category.blocks) : buildFaqJsonLd([...(introBlocks || []), ...(pricingBlocks || [])]);
 
-  // Plafond du curseur de prix : 500 € au minimum, sinon le produit le plus cher (arrondi à 50 €).
-  const priceCeil = Math.max(500, Math.ceil(Math.max(0, ...products.map((p) => Number(p.price) || 0)) / 50) * 50);
-
-  // Filtres en arbre : chaque rayon suivi de ses sous-catégories (marquées `level: 1`).
-  const filterCategories = buildCategoryTree(categories.filter(isInFilters)).flatMap((root) => [
-    { ...root, children: undefined, level: 0 },
-    ...root.children.map((c) => ({ ...c, level: 1 })),
-  ]);
+  // Familles proposées dans la barre du catalogue : les catégories racines seulement.
+  const filterCategories = buildCategoryTree(categories.filter(isInFilters)).map((root) => ({ ...root, children: undefined }));
+  const showTiles = subcategories.length > 0 && !category?.hideSubcategories;
 
   return (
     <main className="container">
@@ -82,7 +78,7 @@ export default function ProductListing({
       <h1 className="listing-title">{title}</h1>
       {intro ? <p className="listing-intro" dangerouslySetInnerHTML={{ __html: renderRichText(intro) }} /> : null}
 
-      {subcategories.length ? (
+      {showTiles ? (
         <nav className="subcategory-tiles" aria-label={`Sous-catégories de ${category?.name || title}`}>
           {subcategories.map((sub) => (
             <Link key={sub.slug} href={`/produits/${sub.slug}`} className="subcategory-tile">
@@ -97,18 +93,22 @@ export default function ProductListing({
       ) : null}
 
       <FilterableResults
+        subLinks={showTiles ? subcategories.map(({ slug, name }) => ({ slug, name })) : []}
         categories={filterCategories}
         scopes={categoryScopes(categories)}
         allLabel={allLabel}
         products={products}
         lockedCategory={category ? category.slug : null}
         initialCategories={selectedCategorySlugs || []}
-        priceCeil={priceCeil}
-        initialMaxPrice={Math.min(initialMaxPrice ?? priceCeil, priceCeil)}
+        initialMaxPrice={initialMaxPrice}
       />
 
       {category ? (
-        <ContentBlocks blocks={category.blocks} />
+        <CategoryGuide
+          blocks={category.blocks}
+          name={category.name}
+          image={category.image?.url || [...ancestors].reverse().find((a) => a.image?.url)?.image?.url}
+        />
       ) : (
         <>
           <ContentBlocks blocks={introBlocks} />

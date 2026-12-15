@@ -8,8 +8,8 @@ export const revalidate = 60;
 
 export async function generateMetadata() {
   return pageMetadata("/notre-histoire", {
-    title: "Notre histoire",
-    description: "L'histoire et la passion derrière la marque.",
+    title: "Qui sommes-nous : la démarche WildTrail",
+    description: "WildTrail, boutique française de surplus militaire, chasse et outdoor : comment nous choisissons nos produits, nos guides et nos engagements.",
   });
 }
 
@@ -26,10 +26,10 @@ export default async function HistoirePage() {
       <nav className="breadcrumb">
         <Link href="/">Accueil</Link>
         <span className="sep">/</span>
-        <span className="current">Notre histoire</span>
+        <span className="current">Qui sommes-nous</span>
       </nav>
 
-      <h1 className="listing-title">Notre histoire</h1>
+      <h1 className="listing-title">Qui sommes-nous</h1>
 
       <ContentBlocks blocks={content.histoireBlocks} />
     </main>

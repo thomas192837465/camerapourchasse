@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { LogoMarkIcon, CartIcon, UserIcon, ChevronDownIcon, MenuIcon, CloseIcon, SearchIcon } from "./Icons";
+import Image from "next/image";
+import { CartIcon, UserIcon, ChevronDownIcon, MenuIcon, CloseIcon, SearchIcon } from "./Icons";
 import { useCart } from "@/lib/cart-context";
-import { cloudinaryTransform } from "@/lib/cloudinaryUrl";
+import BrandLogo from "./BrandLogo";
 
 export default function Header({ content, categories = [], navItems = [], productsLabel = "Nos caméras", productsAllLabel = "Toutes les caméras", productsDropdown = false }) {
   const { count, openDrawer } = useCart();
@@ -19,6 +20,12 @@ export default function Header({ content, categories = [], navItems = [], produc
   // Barre des rayons « magasin » sous la recherche : dès qu'il y a au moins 2 rayons.
   const showBar = hasRayons || categories.length >= 2;
 
+  // Menu regroupé en grandes familles (réglage content.menuGroups) : méga-menu avec photos au survol.
+  const bySlug = Object.fromEntries(categories.map((c) => [c.slug, c]));
+  const megaGroups = (content.menuGroups || [])
+    .map((g) => ({ label: g.label, cats: (g.categories || []).map((s) => bySlug[s]).filter(Boolean) }))
+    .filter((g) => g.cats.length);
+
   const announcements = (content.announcementText || "")
     .split("·")
     .map((t) => t.trim())
@@ -26,38 +33,33 @@ export default function Header({ content, categories = [], navItems = [], produc
 
   return (
     <>
-    {announcements.length ? (
-      <div className="announcement-bar">
-        <div className="container">
-          {announcements.map((t, i) => (
-            <span key={i} className={i > 0 ? "announcement-extra" : undefined}>
-              {t}
-            </span>
-          ))}
+    {announcements.length || navItems.length ? (
+      <div className="announcement-bar announcement-bar--v2">
+        <div className="container announcement-inner">
+          <div className="announcement-msgs" style={{ "--n": announcements.length }}>
+            {announcements.map((t, i) => (
+              <span key={i} className="announcement-msg" style={{ "--i": i }}>
+                <AnnouncementIcon index={i} />
+                {t}
+              </span>
+            ))}
+          </div>
+          {navItems.length ? (
+            <nav className="announcement-links" aria-label="Liens utiles">
+              {navItems.map((item) => (
+                <Link key={item.id} href={item.href || "#"}>
+                  {item.label}
+                </Link>
+              ))}
+            </nav>
+          ) : null}
         </div>
       </div>
     ) : null}
     <header className="site-header">
       <div className="container">
-        <Link href="/" className="logo" onClick={closeMobile}>
-          {content.logoImage?.url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              className="logo-image"
-              src={cloudinaryTransform(content.logoImage.url, "h_96,q_auto,f_auto")}
-              alt={content.logoImage.alt || content.logoLine1 || ""}
-            />
-          ) : (
-            <>
-              <span className="logo-mark">
-                <LogoMarkIcon />
-              </span>
-              <span className="logo-text">
-                <span className="line1">{content.logoLine1}</span>
-                <span className="line2">{content.logoLine2}</span>
-              </span>
-            </>
-          )}
+        <Link href="/" className="logo" onClick={closeMobile} aria-label="WildTrail, accueil">
+          <BrandLogo light />
         </Link>
 
         {/* Recherche : envoie vers /produits?q=… (recherche sur le nom des produits). */}
@@ -65,7 +67,7 @@ export default function Header({ content, categories = [], navItems = [], produc
           <label htmlFor="header-q" className="sr-only">
             Rechercher un produit
           </label>
-          <input id="header-q" type="search" name="q" placeholder="Rechercher une caméra, des jumelles, une veste chauffante…" />
+          <input id="header-q" type="search" name="q" placeholder="Rechercher une veste, des rangers, un kit de survie…" />
           <button type="submit" aria-label="Rechercher">
             <SearchIcon />
           </button>
@@ -156,9 +158,20 @@ export default function Header({ content, categories = [], navItems = [], produc
       </div>
 
       {showBar ? (
-        <nav className="rayons-bar" aria-label="Rayons">
+        <nav className="rayons-bar" aria-label="Catégories">
           <div className="rayons-bar-inner">
-            {categories.map((rayon) => (
+            {megaGroups.length
+              ? megaGroups.map((g) => (
+                  <div key={g.label} className="rayons-bar-item rayons-bar-item--mega">
+                    <Link href={`/produits/${g.cats[0].slug}`}>
+                      {g.label}
+                      <ChevronDownIcon />
+                    </Link>
+                    <MegaPanel group={g} />
+                  </div>
+                ))
+              : null}
+            {(megaGroups.length ? [] : categories).map((rayon) => (
               <div key={rayon.id} className="rayons-bar-item">
                 <Link href={`/produits/${rayon.slug}`}>
                   {rayon.name}
@@ -172,17 +185,11 @@ export default function Header({ content, categories = [], navItems = [], produc
                       </Link>
                     ))}
                     <Link href={`/produits/${rayon.slug}`} className="rayons-bar-all">
-                      Tout le rayon {rayon.name}
+                      Toute la catégorie {rayon.name}
                     </Link>
                   </div>
                 ) : null}
               </div>
-            ))}
-            <span className="rayons-bar-spacer" />
-            {navItems.map((item) => (
-              <Link key={item.id} href={item.href || "#"} className="rayons-bar-extra">
-                {item.label}
-              </Link>
             ))}
           </div>
         </nav>
@@ -199,7 +206,38 @@ export default function Header({ content, categories = [], navItems = [], produc
               <SearchIcon />
             </button>
           </form>
-          {(productsDropdown || hasRayons) && categories.length ? (
+          {megaGroups.length ? (
+            megaGroups.map((g) => (
+              <details className="mobile-nav-group" key={g.label}>
+                <summary>
+                  {g.label} <ChevronDownIcon />
+                </summary>
+                <div className="mobile-nav-sublinks">
+                  {g.cats.map((cat) =>
+                    cat.children?.length ? (
+                      <details key={cat.id} className="mobile-nav-rayon">
+                        <summary>
+                          {cat.name} <ChevronDownIcon />
+                        </summary>
+                        <Link href={`/produits/${cat.slug}`} onClick={closeMobile}>
+                          Tout voir : {cat.name}
+                        </Link>
+                        {cat.children.map((sub) => (
+                          <Link key={sub.id} href={`/produits/${sub.slug}`} onClick={closeMobile}>
+                            {sub.name}
+                          </Link>
+                        ))}
+                      </details>
+                    ) : (
+                      <Link key={cat.id} href={`/produits/${cat.slug}`} onClick={closeMobile}>
+                        {cat.name}
+                      </Link>
+                    )
+                  )}
+                </div>
+              </details>
+            ))
+          ) : (productsDropdown || hasRayons) && categories.length ? (
             <details className="mobile-nav-group">
               <summary>
                 {productsLabel} <ChevronDownIcon />
@@ -212,7 +250,7 @@ export default function Header({ content, categories = [], navItems = [], produc
                         {cat.name} <ChevronDownIcon />
                       </summary>
                       <Link href={`/produits/${cat.slug}`} onClick={closeMobile}>
-                        Tout le rayon {cat.name}
+                        Tout voir : {cat.name}
                       </Link>
                       {cat.children.map((sub) => (
                         <Link key={sub.id} href={`/produits/${sub.slug}`} onClick={closeMobile}>
@@ -260,5 +298,60 @@ export default function Header({ content, categories = [], navItems = [], produc
       ) : null}
     </header>
     </>
+  );
+}
+
+/** Petites icônes du bandeau : livraison, retours, France (dans l'ordre des messages). */
+function AnnouncementIcon({ index }) {
+  const paths = [
+    "M3 7h11v8H3zM14 10h4l3 3v2h-7zM7 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17 18.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z",
+    "M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4",
+    "M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10zM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",
+  ];
+  return (
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d={paths[index % paths.length]} />
+    </svg>
+  );
+}
+
+/** Méga-menu d'une famille (v2, 15/12) : toutes les catégories visibles d'un coup, en colonnes de
+ *  liens (pas de contenu caché au survol), et les photos des catégories à droite. */
+function MegaPanel({ group }) {
+  const features = group.cats.filter((c) => c.image?.url).slice(0, 2);
+  return (
+    <div className="mega2">
+      <div className="mega2-inner">
+        <div className="mega2-cols" style={{ "--cols": Math.min(group.cats.length, 3) }}>
+          {group.cats.map((c) => (
+            <div key={c.id} className="mega2-col">
+              <Link href={`/produits/${c.slug}`} className="mega2-title">
+                {c.name}
+              </Link>
+              {c.children?.length ? (
+                <ul>
+                  {c.children.map((sub) => (
+                    <li key={sub.id}>
+                      <Link href={`/produits/${sub.slug}`}>{sub.name}</Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <Link href={`/produits/${c.slug}`} className="mega2-all">
+                Tout voir
+              </Link>
+            </div>
+          ))}
+        </div>
+        <div className="mega2-features">
+          {features.map((c) => (
+            <Link key={c.id} href={`/produits/${c.slug}`} className="mega2-card">
+              <Image src={c.image.url} alt="" fill sizes="260px" />
+              <span>{c.name}</span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

@@ -4,17 +4,13 @@ import { productCategoryIds } from "@/lib/productUrl";
 import { getPublishedProducts } from "@/lib/products";
 import { pageMetadata } from "@/lib/metadata";
 import { buildFaqJsonLd } from "@/lib/schema";
-import HomeShopHero, { HomeTools } from "@/components/HomeShopHero";
-import TechPromise from "@/components/TechPromise";
-import HomeUsage from "@/components/HomeUsage";
-import HomeRayons from "@/components/HomeRayons";
-import HomeStory from "@/components/HomeStory";
-import ProductGrid from "@/components/ProductGrid";
-import TrustBadges from "@/components/TrustBadges";
-import TestimonialsSection from "@/components/TestimonialsSection";
+import HomeShopHero from "@/components/HomeShopHero";
+import HomeHeroSlider from "@/components/HomeHeroSlider";
+import ProductCarousel from "@/components/ProductCarousel";
 import ContentBlocks from "@/components/ContentBlocks";
-import Link from "next/link";
-import { ChevronRightIcon } from "@/components/Icons";
+import { HomeFamilies, HomeSpotlight, HomeAbout, HomeGuides, HomeFaq, HOME_FAQ } from "@/components/HomeSections";
+import { getPublishedPosts } from "@/lib/posts";
+import HomeHoliday, { isHolidaySeason } from "@/components/HomeHoliday";
 
 // Sans ça, Next.js peut figer cette page au moment du build sur Vercel : un produit ou un
 // article publié ensuite depuis l'admin n'apparaîtrait qu'après un nouveau déploiement.
@@ -26,9 +22,9 @@ export async function generateMetadata() {
   // WhatsApp / Facebook / un forum s'affiche alors toujours avec un visuel).
   const shareImage = seo.ogImage || content.heroBackgroundImage?.url || content.heroImage?.url;
   return pageMetadata("/", {
-    title: "Caméra de chasse 4G et solaire sans abonnement",
+    title: "Surplus militaire, équipement de chasse et outdoor",
     description:
-      "WildTrail, marque française de caméras de chasse 4G, solaires et Wi-Fi testées en forêt. Vision nocturne no-glow, garantie 2 ans, SAV en France.",
+      "Surplus militaire, chasse et outdoor : vestes, treillis, rangers, équipement tactique, survie, bivouac et camouflage. Livraison offerte dès 90 €.",
     images: shareImage ? [shareImage] : undefined,
   });
 }
@@ -49,12 +45,13 @@ function toPostalAddress(raw) {
 }
 
 export default async function HomePage() {
-  const [content, categories, allProducts, seo, legal] = await Promise.all([
+  const [content, categories, allProducts, seo, legal, posts] = await Promise.all([
     getSettings("content"),
     getSiteCategories(),
     getPublishedProducts(),
     getSettings("seo"),
     getSettings("legal"),
+    getPublishedPosts().catch(() => []),
   ]);
 
   // Rangées complètes de 4 sur l'accueil (le lien "Voir toute la gamme" mène au reste).
@@ -67,7 +64,7 @@ export default async function HomePage() {
     ...flagged,
     ...allProducts.filter((p) => !p.isBestSeller && productCategoryIds(p).some((c) => listedSlugs.has(c))),
   ];
-  const bestSellers = featuredPool.slice(0, 6);
+  const bestSellers = featuredPool.slice(0, 10);
 
   // Note globale affichée dans le hero : moyenne pondérée des VRAIS avis de toutes les fiches
   // produit (rien d'inventé — si aucun avis, la ligne n'est pas affichée).
@@ -88,18 +85,45 @@ export default async function HomePage() {
   const rayons = buildCategoryTree(categories);
   const scopes = categoryScopes(categories);
   const firstImage = (p) => p.images?.find((i) => i.url && i.type !== "video")?.url;
-  const rayonCovers = Object.fromEntries(
-    rayons.map((r) => [
-      r.slug,
-      firstImage(allProducts.find((p) => firstImage(p) && productCategoryIds(p).some((c) => scopes[r.slug].includes(c))) || {}),
-    ])
-  );
 
-  // Rangée « promotions » : produits avec un prix barré, plus grosse économie d'abord.
-  const promos = allProducts
-    .filter((p) => p.compareAtPrice > p.price)
-    .sort((a, b) => b.compareAtPrice - b.price - (a.compareAtPrice - a.price))
-    .slice(0, 6);
+  // Un bloc « univers » par catégorie principale : sous-catégories en tuiles + produits.
+  const universes = rayons
+    .map((r) => ({
+      category: r,
+      subs: (r.children || [])
+        .map((c) => ({
+          slug: c.slug,
+          name: c.name,
+          cover: c.image?.url || firstImage(allProducts.find((p) => firstImage(p) && productCategoryIds(p).some((x) => scopes[c.slug].includes(x))) || {}),
+        }))
+        .filter((c) => c.cover),
+      products: allProducts.filter((p) => productCategoryIds(p).some((c) => scopes[r.slug].includes(c))).slice(0, 12),
+    }))
+    .filter((u) => u.products.length);
+
+  // Meilleures ventes : un produit de chaque univers d'abord (vitrine variée), puis les produits
+  // cochés « Best-seller ».
+  const mixedBest = [];
+  for (const round of [0, 1]) {
+    for (const u of universes) if (u.products[round] && !mixedBest.includes(u.products[round])) mixedBest.push(u.products[round]);
+  }
+  mixedBest.splice(12);
+
+  // Accueil sans répétition : une grille de catégories (photos fal), les meilleures ventes, puis
+  // 4 sélections seulement, sans tuiles et sans les produits déjà montrés plus haut.
+  const homeCats = rayons.map((r) => ({
+    slug: r.slug,
+    name: r.name,
+    cover: r.image?.url || universes.find((u) => u.category.slug === r.slug)?.subs[0]?.cover || "",
+  }));
+  const shown = new Set(mixedBest.map((p) => p.id));
+  const featured = universes
+    .map((u) => {
+      const products = u.products.filter((p) => !shown.has(p.id)).slice(0, 4);
+      products.forEach((p) => shown.add(p.id));
+      return { ...u, products };
+    })
+    .filter((u) => u.products.length >= 4);
 
   // Version machine-readable des signaux de confiance affichés dans la section "Expertise &
   // Confiance" — uniquement des faits réels (coordonnées saisies dans l'admin, note calculée à
@@ -133,7 +157,36 @@ export default async function HomePage() {
   // Bloc de texte long en bas de l'accueil : masqué par défaut (Admin → Contenu → « Contenu bas de
   // page d'accueil »). La FAQ structurée n'est publiée que si le texte est visible (règle Google).
   const showHomeBlocks = content.homeBlocksVisible === true;
-  const faqJsonLd = showHomeBlocks ? buildFaqJsonLd(content.homeBlocks) : null;
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: HOME_FAQ.map((f) => ({ "@type": "Question", name: f.question, acceptedAnswer: { "@type": "Answer", text: f.answer } })),
+  };
+
+  // Accueil v3 : familles en tuiles, 8 meilleures ventes, deux mises en avant (photo + 3 produits),
+  // qui sommes-nous, guides, FAQ. Peu de produits, chacun montré une seule fois.
+  const bySlug = new Map(categories.map((c) => [c.slug, c]));
+  const FAMILY_IMG = ["/demo-photos/cat/vetements-militaires.jpg", "/demo-photos/cat/equipement-tactique.jpg", "/demo-photos/cat/bivouac.jpg", "/demo-photos/cat/optique-cameras.jpg"];
+  const families = (content.menuGroups || [])
+    .map((g, i) => ({ label: g.label, image: FAMILY_IMG[i], categories: g.categories.map((s) => bySlug.get(s)).filter(Boolean) }))
+    .filter((f) => f.categories.length);
+  const best = (mixedBest.length ? mixedBest : bestSellers).slice(0, 8);
+  const used = new Set(best.map((p) => p.id));
+  const pick = (slugs, n = 3) => {
+    const scope = new Set(slugs.flatMap((s) => scopes[s] || [s]));
+    const out = allProducts.filter((p) => !used.has(p.id) && firstImage(p) && productCategoryIds(p).some((c) => scope.has(c))).slice(0, n);
+    out.forEach((p) => used.add(p.id));
+    return out;
+  };
+  // Produits choisis pour coller au texte de chaque mise en avant (repli : la catégorie).
+  const prefer = (slugs, fallback) => {
+    const out = slugs.map((s) => allProducts.find((p) => p.slug === s && !used.has(p.id))).filter(Boolean).slice(0, 3);
+    out.forEach((p) => used.add(p.id));
+    return out.length === 3 ? out : [...out, ...pick(fallback, 3 - out.length)];
+  };
+  const spotWear = prefer(["veste-softshell-tactique-a-capuche", "pantalon-cargo-tactique-ripstop", "rangers-desert-montantes", "chemise-de-combat-camouflage", "chaussures-tactiques-montantes"], ["vetements-militaires", "chaussures-militaires"]);
+  const spotCamp = prefer(["tente-de-bivouac-1-place", "sac-de-couchage-deperlant-ultraleger", "kit-de-survie-13-en-1-avec-etui", "lampe-frontale-rechargeable-usb-c"], ["survie", "bivouac"]);
+  const latestPosts = posts.slice(0, 3);
 
   return (
     <main>
@@ -143,55 +196,57 @@ export default async function HomePage() {
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       ) : null}
 
-      <HomeShopHero content={content} rating={globalRating} />
+      {content.homeSlides?.length ? <HomeHeroSlider slides={content.homeSlides} /> : <HomeShopHero content={content} rating={globalRating} />}
 
-      <HomeRayons rayons={rayons} covers={rayonCovers} title={content.homeRayonsTitle || "Nos rayons"} />
+      {isHolidaySeason() ? <HomeHoliday
+          tiers={content.qtyTiers || []}
+          freeShipping={90}
+          gifts={["veste-softshell-tactique-a-capuche", "rangers-desert-montantes", "kit-de-survie-13-en-1-avec-etui"].map((s) => allProducts.find((p) => p.slug === s)).filter(Boolean)}
+        /> : null}
 
-      <HomeTools content={content} />
-
-      {promos.length ? (
-        <div className="container">
-          <section className="home-rail">
-            <div className="home-rail-head">
-              <h2 className="home-rail-title">Nos promotions</h2>
-              <Link href="/produits" className="home-rail-link">
-                Voir tout <ChevronRightIcon />
-              </Link>
+      {best.length ? (
+        <section className="container home-section">
+          <div className="hs-head hs-head--row">
+            <div>
+              <h2 className="hs-title">{content.homeBestTitle || "Nos meilleures ventes"}</h2>
             </div>
-            <ProductGrid products={promos} className="cols-6" />
-          </section>
-        </div>
+            <a href="/produits" className="hs-link">Tout le catalogue →</a>
+          </div>
+          <ProductCarousel products={best} />
+        </section>
       ) : null}
 
-      <div className="container">
-        <section className="home-rail">
-          <div className="home-rail-head">
-            <h2 className="home-rail-title">{content.homeBestTitle || content.bestSellersTitle || "Nos best-sellers"}</h2>
-            <Link href="/produits" className="home-rail-link">
-              Voir tout <ChevronRightIcon />
-            </Link>
-          </div>
-          {bestSellers.length ? (
-            <ProductGrid products={bestSellers} className="cols-6" />
-          ) : (
-            <p style={{ color: "var(--ink-soft)" }}>Aucun produit en vedette pour le moment.</p>
-          )}
-        </section>
-      </div>
+      {families.length ? <HomeFamilies families={families} /> : null}
 
-      <TrustBadges items={content.trustBadges} />
 
-      <HomeUsage content={content} categories={categories} />
+      {spotWear.length ? (
+        <HomeSpotlight
+          title="Une tenue qui tient la journée"
+          text="Vestes softshell, treillis ripstop, chemises de combat et rangers : des pièces solides pour marcher, travailler dehors ou partir à l'affût. Chaque fiche a son guide des tailles."
+          image="/demo-photos/cat/chaussures-militaires.jpg"
+          href="/produits/vetements-militaires"
+          cta="Voir les vêtements militaires"
+          products={spotWear}
+        />
+      ) : null}
 
-      <TechPromise items={content.homeFeatures?.length ? content.homeFeatures : content.features} />
+      <HomeAbout />
 
-      <TestimonialsSection
-        title={content.testimonialsTitle}
-        rating={content.testimonialsRating}
-        testimonials={content.testimonials}
-      />
+      {spotCamp.length ? (
+        <HomeSpotlight
+          reverse
+          title="Prêt pour la nuit dehors"
+          text="Tente, sac de couchage, lampe frontale, kit de survie et trousse de secours : de quoi partir léger et revenir sans mauvaise surprise. Nos guides vous aident à composer votre sac."
+          image="/demo-photos/cat/survie.jpg"
+          href="/produits/bivouac"
+          cta="Voir le matériel de bivouac"
+          products={spotCamp}
+        />
+      ) : null}
 
-      <HomeStory content={content} fallbackImage={content.heroBackgroundImage} />
+      <HomeGuides posts={latestPosts} />
+
+      <HomeFaq />
 
       {showHomeBlocks ? (
         <div className="container">

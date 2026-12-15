@@ -10,7 +10,7 @@ import { productPath } from "@/lib/productUrl";
  * automatiquement entre les sections). Lien vers la fiche : c'est là que se choisissent pack et
  * carte SD. Textes (étiquette, bouton) modifiables dans Admin → Réglages → Contenu → Page "Blog".
  */
-export default function ProductInlineCard({ product, note, label = "Notre sélection", cta = "Voir la caméra" }) {
+export default function ProductInlineCard({ product, note, label = "Notre sélection", cta = "Voir le produit" }) {
   if (!product) return null;
   const href = productPath(product);
   const image = product.images?.find((img) => img.url && img.type !== "video");

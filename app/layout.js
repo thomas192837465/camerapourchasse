@@ -23,11 +23,29 @@ const fontBody = localFont({
   fallback: ["system-ui", "Segoe UI", "Helvetica", "Arial", "sans-serif"],
 });
 
-const fontDisplay = localFont({
+// Titres, prix, boutons : Barlow Condensed (lisible). Le pochoir est réservé au logo.
+const fontHeading = localFont({
   src: [
     { path: "../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2", weight: "600" },
     { path: "../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2", weight: "700" },
     { path: "../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2", weight: "800" },
+  ],
+  variable: "--font-heading",
+  display: "swap",
+});
+
+// Logo : Teko 700.
+const fontLogo = localFont({
+  src: [{ path: "../node_modules/@fontsource/teko/files/teko-latin-700-normal.woff2", weight: "700" }],
+  variable: "--font-logo",
+  display: "swap",
+});
+
+const fontDisplay = localFont({
+  src: [
+    { path: "../node_modules/@fontsource/big-shoulders-stencil-display/files/big-shoulders-stencil-display-latin-700-normal.woff2", weight: "700" },
+    { path: "../node_modules/@fontsource/big-shoulders-stencil-display/files/big-shoulders-stencil-display-latin-800-normal.woff2", weight: "800" },
+    { path: "../node_modules/@fontsource/big-shoulders-stencil-display/files/big-shoulders-stencil-display-latin-900-normal.woff2", weight: "900" },
   ],
   variable: "--font-display",
   display: "swap",
@@ -103,7 +121,7 @@ export default async function RootLayout({ children }) {
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeToCssVars(theme) }} />
       </head>
-      <body className={`${fontBody.variable} ${fontDisplay.variable}`}>
+      <body className={`${fontBody.variable} ${fontDisplay.variable} ${fontHeading.variable} ${fontLogo.variable}`}>
         <CartProvider>{children}</CartProvider>
         <GoogleTag />
         <ConsentBanner />

@@ -70,7 +70,7 @@ export default async function BlogPostPage({ params }) {
     image: image ? [image] : undefined,
     datePublished: post.publishedAt || undefined,
     dateModified: post.updatedAt || post.publishedAt || undefined,
-    author: post.author ? { "@type": "Person", name: post.author } : { "@type": "Organization", name: seo.siteTitle },
+    author: post.author ? { "@type": "Person", name: post.author } : { "@type": "Organization", name: seo.siteTitle, url: `${siteUrl}/notre-histoire` },
     publisher: { "@type": "Organization", name: seo.siteTitle },
     mainEntityOfPage: postUrl,
   };
@@ -118,11 +118,10 @@ export default async function BlogPostPage({ params }) {
             <span>
               <ClockIcon /> {readingTime} min de lecture
             </span>
-            {post.author ? (
-              <span>
-                <UserIcon /> Par {post.author}
-              </span>
-            ) : null}
+            <span>
+              <UserIcon /> Par
+              {post.author ? post.author : <Link href="/notre-histoire">la rédaction WildTrail</Link>}
+            </span>
           </p>
 
           {post.coverImage?.url ? (
