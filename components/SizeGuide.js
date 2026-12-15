@@ -193,7 +193,7 @@ export default function SizeGuide({ type, sizes = [], onClose, onPick }) {
           </>
           ) : null}
           <p className="sg-note">
-            Correspondances indicatives : la coupe peut varier d&apos;un modèle à l&apos;autre. Entre deux tailles, prenez la plus grande. Une taille ne convient pas ? Vous avez 30 jours pour nous la retourner.
+            Correspondances indicatives : la coupe peut varier d&apos;un modèle à l&apos;autre. Entre deux tailles, prenez la plus grande. Une taille ne convient pas ? Vous avez 14 jours pour nous la retourner.
           </p>
         </div>
       </div>

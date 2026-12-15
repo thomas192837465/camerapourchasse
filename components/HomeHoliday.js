@@ -4,7 +4,7 @@ import { formatPrice } from "@/lib/format";
 import { productPath } from "@/lib/productUrl";
 
 // Bannière de Noël (affichée du 15 novembre au 31 décembre). Uniquement les offres réelles du
-// site : remise sur les lots (réglage qtyTiers), livraison offerte, retours 30 jours. À droite,
+// site : remise sur les lots (réglage qtyTiers), livraison offerte, retours 14 jours. À droite,
 // trois vrais produits présentés en idées cadeaux, sous un ruban rouge, avec de la neige qui tombe.
 export function isHolidaySeason(d = new Date()) {
   const m = d.getMonth() + 1;
@@ -27,7 +27,7 @@ function Bow() {
   );
 }
 
-export default function HomeHoliday({ tiers = [], freeShipping = 90, gifts = [] }) {
+export default function HomeHoliday({ tiers = [], gifts = [] }) {
   const best = [...tiers].sort((a, b) => (Number(b.discountPct) || 0) - (Number(a.discountPct) || 0))[0];
   const second = tiers.find((t) => Number(t.qty) === 2 && Number(t.discountPct));
   return (
@@ -52,10 +52,10 @@ export default function HomeHoliday({ tiers = [], freeShipping = 90, gifts = [] 
             ) : null}
             <div>
               <strong>Livraison offerte</strong>
-              <span>dès {freeShipping} € d&apos;achat, avec suivi</span>
+              <span>sans minimum d&apos;achat, avec suivi</span>
             </div>
             <div>
-              <strong>30 jours</strong>
+              <strong>14 jours</strong>
               <span>pour échanger un cadeau qui ne va pas</span>
             </div>
           </div>

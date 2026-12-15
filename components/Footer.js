@@ -92,8 +92,8 @@ export default function Footer({ content }) {
     <footer className="ft">
       <div className="ft-trust">
         <div className="container ft-trust-inner">
-          <div><strong>Livraison offerte</strong><span>dès 90 € d&apos;achat, avec suivi</span></div>
-          <div><strong>30 jours</strong><span>pour changer d&apos;avis</span></div>
+          <div><strong>Livraison offerte</strong><span>sans minimum d&apos;achat, avec suivi</span></div>
+          <div><strong>14 jours</strong><span>pour changer d&apos;avis</span></div>
           <div><strong>Paiement sécurisé</strong><span>par carte bancaire</span></div>
           <div><strong>SAV en France</strong><span>réponse par e-mail</span></div>
         </div>

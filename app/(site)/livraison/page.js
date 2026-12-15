@@ -9,7 +9,7 @@ export const revalidate = 60;
 export async function generateMetadata() {
   return pageMetadata("/livraison", {
     title: "Livraison",
-    description: "Livraison WildTrail : délais, zones desservies, frais, livraison offerte dès 90 € et suivi de votre colis, de la commande à la réception.",
+    description: "Livraison WildTrail : délais, zones desservies, frais, livraison offerte et suivi de votre colis, de la commande à la réception.",
   });
 }
 

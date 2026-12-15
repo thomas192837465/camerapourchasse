@@ -24,7 +24,7 @@ export async function generateMetadata() {
   return pageMetadata("/", {
     title: "Surplus militaire, équipement de chasse et outdoor",
     description:
-      "Surplus militaire, chasse et outdoor : vestes, treillis, rangers, équipement tactique, survie, bivouac et camouflage. Livraison offerte dès 90 €.",
+      "Surplus militaire, chasse et outdoor : vestes, treillis, rangers, équipement tactique, survie, bivouac et camouflage. Livraison offerte.",
     images: shareImage ? [shareImage] : undefined,
   });
 }
@@ -200,7 +200,6 @@ export default async function HomePage() {
 
       {isHolidaySeason() ? <HomeHoliday
           tiers={content.qtyTiers || []}
-          freeShipping={90}
           gifts={["veste-softshell-tactique-a-capuche", "rangers-desert-montantes", "kit-de-survie-13-en-1-avec-etui"].map((s) => allProducts.find((p) => p.slug === s)).filter(Boolean)}
         /> : null}
 
@@ -223,7 +222,7 @@ export default async function HomePage() {
         <HomeSpotlight
           title="Une tenue qui tient la journée"
           text="Vestes softshell, treillis ripstop, chemises de combat et rangers : des pièces solides pour marcher, travailler dehors ou partir à l'affût. Chaque fiche a son guide des tailles."
-          image="/demo-photos/cat/chaussures-militaires.jpg"
+          image="/demo-photos/s/veste-softshell-tactique-a-capuche-shoot-1.jpg"
           href="/produits/vetements-militaires"
           cta="Voir les vêtements militaires"
           products={spotWear}

@@ -87,8 +87,8 @@ export function HomeAbout() {
             utile, nous expliquons clairement à quoi sert chaque article, et nous vous répondons depuis la France.
           </p>
           <ul className="hs-about-list">
-            <li>Livraison offerte dès 90 €</li>
-            <li>30 jours pour changer d&apos;avis</li>
+            <li>Livraison offerte</li>
+            <li>14 jours pour changer d&apos;avis</li>
             <li>Service client en France</li>
           </ul>
           <Link href="/notre-histoire" className="hs-btn">
@@ -130,7 +130,7 @@ export const HOME_FAQ = [
   {
     question: "Combien coûte la livraison ?",
     answer:
-      "La livraison est offerte dès 90 € d'achat. Chaque colis est expédié avec un numéro de suivi, et la date de livraison estimée est affichée sur chaque fiche produit avant de commander.",
+      "La livraison est offerte, sans minimum d'achat. Chaque colis est expédié avec un numéro de suivi, et la date de livraison estimée est affichée sur chaque fiche produit avant de commander.",
   },
   {
     question: "Comment choisir ma taille ?",
@@ -140,7 +140,7 @@ export const HOME_FAQ = [
   {
     question: "Puis-je retourner un article ?",
     answer:
-      "Oui, vous avez 30 jours après réception pour changer d'avis et nous retourner un article. Les conditions sont détaillées dans nos conditions générales de vente.",
+      "Oui, vous avez 14 jours après réception pour changer d'avis et nous retourner un article. Les conditions sont détaillées dans nos conditions générales de vente.",
   },
   {
     question: "Le paiement est-il sécurisé ?",
