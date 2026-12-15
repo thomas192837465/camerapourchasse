@@ -38,7 +38,7 @@ export default async function ProductPage({ product }) {
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "";
   // Contenu éditorial (usages, conseils, FAQ) et compléments « souvent achetés ensemble ».
-  const story = getProductContent(product.slug);
+  const story = getProductContent(product);
   const bundleProducts = story?.bundleWith?.length
     ? (await getPublishedProducts({})).filter((p) => story.bundleWith.includes(p.slug)).slice(0, 3)
     : [];

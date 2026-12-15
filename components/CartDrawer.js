@@ -202,8 +202,7 @@ export default function CartDrawer({ content }) {
               <div className="cart-tier-upsell">
                 <div>
                   <strong>
-                    Ajoutez {tierUpsell.add} caméra{tierUpsell.add > 1 ? "s" : ""}, -{tierUpsell.next.discountPct} % sur
-                    chacune
+                    Ajoutez-en {tierUpsell.add} de plus : -{tierUpsell.next.discountPct} % sur chaque article
                   </strong>
                   <small>
                     {tierUpsell.next.qty} × {formatPrice(tierUpsell.unit)} au lieu de {formatPrice(tierUpsell.item.fullPrice)}

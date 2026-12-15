@@ -9,7 +9,7 @@ export async function generateMetadata() {
   return pageMetadata("/contact", {
     title: "Contact et SAV",
     description:
-      "Une question sur une caméra de chasse, une commande ou la garantie ? Contactez l'équipe WildTrail, basée en France.",
+      "Une question sur un produit, une taille, une commande ou un retour ? Écrivez au service client WildTrail, basé en France.",
   });
 }
 
@@ -68,7 +68,7 @@ export default async function ContactPage() {
                 <Link href="/cgv">Retours et garantie (CGV)</Link>
               </li>
               <li>
-                <Link href="/produits">Comparer nos caméras de chasse</Link>
+                <Link href="/produits">Voir tout le catalogue</Link>
               </li>
               <li>
                 <Link href="/blog">Nos guides sur le blog</Link>
