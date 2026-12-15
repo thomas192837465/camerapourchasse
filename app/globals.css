@@ -8705,3 +8705,8 @@ section.container { padding-left: 24px; padding-right: 24px; }
   .carousel-item .product-card .btn { font-size: 11.5px; padding: 10px 6px; letter-spacing: .03em; }
   .pdp { gap: 18px; }
 }
+
+/* Description sans photo en situation : photo produit sur fond blanc à droite (15/12) */
+.pst-desc-media--pack { background: #fff; border: 1px solid #e2dfd3; aspect-ratio: 1 / 1; max-height: 500px; }
+.pst-desc-media--pack img { padding: 36px; }
+@media (max-width: 900px) { .pst-desc-media--pack { max-height: 360px; aspect-ratio: 4 / 3; } .pst-desc-media--pack img { padding: 20px; } }

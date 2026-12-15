@@ -135,7 +135,7 @@ for (const p of postsLocal) {
 }
 
 // ─── Contrôles avant envoi ───────────────────────────────────────────────────────────────────
-const leaks = writes.filter((w) => /aliexpress|costPrice|supplierLink/i.test(JSON.stringify(w.data)));
+const leaks = writes.filter((w) => /aliexpress|ali-100|costPrice|supplierLink/i.test(JSON.stringify(w.data)) || /^ali-/i.test(w.id));
 if (leaks.length) fail(`Données fournisseur détectées dans : ${leaks.map((w) => w.label).join(", ")}`);
 const purged = writes.filter((w) => w.purge?.length).length;
 if (purged) console.log(`Prix d'achat / lien fournisseur effacés de ${purged} brouillons existants avant publication.`);

@@ -12,13 +12,17 @@ export default function ProductStory({ product, content, faq = [] }) {
   const life = (product.images || []).filter(isLifestyle);
   const [hero, ...more] = life;
   const mosaic = more.slice(0, 3);
+  // Sans photo en situation, la photo principale du produit (fond clair) tient la place à droite :
+  // la description ne reste jamais seule, collée à gauche.
+  const pack = hero ? null : (product.images || []).find((img) => img?.url);
+  const media = hero || pack;
   const questions = [...(c.faq || []), ...faq].filter((f) => f.question && f.answer);
   const uses = c.uses || [];
   const tips = c.tips || [];
 
   return (
     <div className="pst">
-      <section className={`container pst-desc${hero ? "" : " pst-desc--solo"}`}>
+      <section className={`container pst-desc${media ? "" : " pst-desc--solo"}`}>
         <div className="pst-desc-text">
           <h2 className="pst-h2">Description</h2>
           <p className="pst-lead">{c.intro || product.description}</p>
@@ -40,9 +44,9 @@ export default function ProductStory({ product, content, faq = [] }) {
             </p>
           ) : null}
         </div>
-        {hero ? (
-          <div className="pst-desc-media">
-            <Image src={hero.url} alt={hero.alt || product.name} fill sizes="(max-width: 900px) 100vw, 500px" style={{ objectFit: "cover" }} />
+        {media ? (
+          <div className={`pst-desc-media${pack ? " pst-desc-media--pack" : ""}`}>
+            <Image src={media.url} alt={media.alt || product.name} fill sizes="(max-width: 900px) 100vw, 500px" style={{ objectFit: pack ? "contain" : "cover" }} />
           </div>
         ) : null}
       </section>
