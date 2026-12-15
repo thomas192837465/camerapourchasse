@@ -213,101 +213,153 @@ export default function CheckoutView() {
     }
   }
 
+  const shown = quote?.items || items;
+  const subtotal = shown.reduce((sum, it) => sum + it.qty * it.price, 0);
+  const grandTotal = quote ? quote.total : total;
+
   return (
-    <main className="container">
-      <h1 className="page-title">Finaliser la commande</h1>
+    <main className="container co">
+      <div className="co-head">
+        <h1 className="co-title">Paiement sécurisé</h1>
+        <ol className="co-steps" aria-label="Étapes de la commande">
+          <li className="done">
+            <Link href="/panier">Panier</Link>
+          </li>
+          <li className="current" aria-current="step">Livraison et paiement</li>
+          <li>Confirmation</li>
+        </ol>
+      </div>
 
-      <form className="checkout-layout" onSubmit={handleSubmit}>
-        <div className="form-card">
-          <h2>Coordonnées & livraison</h2>
-          <div className="form-grid">
-            <div className="form-field">
-              <label htmlFor="firstName">Prénom</label>
-              <input id="firstName" required pattern=".*\S.*" title="Indiquez votre prénom" autoComplete="given-name" value={form.firstName} onChange={set("firstName")} />
+      <form className="co-layout" onSubmit={handleSubmit}>
+        <div className="co-main">
+          <section className="co-card">
+            <h2 className="co-h2">
+              <span className="co-num">1</span> Vos coordonnées
+            </h2>
+            <div className="co-grid">
+              <div className="co-field">
+                <label htmlFor="firstName">Prénom</label>
+                <input id="firstName" required pattern=".*\S.*" title="Indiquez votre prénom" autoComplete="given-name" value={form.firstName} onChange={set("firstName")} />
+              </div>
+              <div className="co-field">
+                <label htmlFor="lastName">Nom</label>
+                <input id="lastName" required pattern=".*\S.*" title="Indiquez votre nom" autoComplete="family-name" value={form.lastName} onChange={set("lastName")} />
+              </div>
+              <div className="co-field">
+                <label htmlFor="email">E-mail</label>
+                <input id="email" type="email" required autoComplete="email" value={form.email} onChange={set("email")} onBlur={handleEmailBlur} />
+                <small>Pour la confirmation et le suivi du colis.</small>
+              </div>
+              <div className="co-field">
+                <label htmlFor="phone">Téléphone</label>
+                <input id="phone" type="tel" required autoComplete="tel" value={form.phone} onChange={set("phone")} />
+                <small>Utile au transporteur en cas de besoin.</small>
+              </div>
             </div>
-            <div className="form-field">
-              <label htmlFor="lastName">Nom</label>
-              <input id="lastName" required pattern=".*\S.*" title="Indiquez votre nom" autoComplete="family-name" value={form.lastName} onChange={set("lastName")} />
-            </div>
-            <div className="form-field">
-              <label htmlFor="email">E-mail</label>
-              <input id="email" type="email" required autoComplete="email" value={form.email} onChange={set("email")} onBlur={handleEmailBlur} />
-            </div>
-            <div className="form-field">
-              <label htmlFor="phone">Téléphone</label>
-              <input id="phone" type="tel" required autoComplete="tel" value={form.phone} onChange={set("phone")} />
-            </div>
-            <div className="form-field full">
-              <label htmlFor="address">Adresse</label>
-              <input id="address" required autoComplete="street-address" value={form.address} onChange={set("address")} />
-            </div>
-            <div className="form-field">
-              <label htmlFor="city">Ville</label>
-              <input id="city" required autoComplete="address-level2" value={form.city} onChange={set("city")} />
-            </div>
-            <div className="form-field">
-              <label htmlFor="postalCode">Code postal</label>
-              <input id="postalCode" required autoComplete="postal-code" value={form.postalCode} onChange={set("postalCode")} />
-            </div>
-            <div className="form-field full">
-              <label htmlFor="country">Pays</label>
-              <input id="country" required autoComplete="country-name" value={form.country} onChange={set("country")} />
-            </div>
-          </div>
+          </section>
 
-          <h2 style={{ marginTop: 24 }}>Paiement</h2>
-          {!stripePromise ? (
-            <div className="banner warning">Le paiement en ligne n&apos;est pas encore configuré.</div>
-          ) : quote ? (
-            <Elements
-              stripe={stripePromise}
-              options={{
-                mode: "payment",
-                amount: quote.amountCents,
-                currency: "eur",
-                locale: "fr",
-                appearance: accent ? { variables: { colorPrimary: accent } } : undefined,
-              }}
-            >
-              <PaymentElement />
-              <StripeBridge bridge={bridge} />
-            </Elements>
-          ) : quoteError ? null : (
-            <p className="form-hint">Chargement du paiement sécurisé…</p>
-          )}
-
-          {error || quoteError ? (
-            <div className="banner error" role="alert" style={{ marginTop: 14 }}>
-              {error || quoteError}
+          <section className="co-card">
+            <h2 className="co-h2">
+              <span className="co-num">2</span> Adresse de livraison
+            </h2>
+            <div className="co-grid">
+              <div className="co-field full">
+                <label htmlFor="address">Adresse</label>
+                <input id="address" required autoComplete="street-address" placeholder="Numéro et nom de rue" value={form.address} onChange={set("address")} />
+              </div>
+              <div className="co-field">
+                <label htmlFor="postalCode">Code postal</label>
+                <input id="postalCode" required autoComplete="postal-code" value={form.postalCode} onChange={set("postalCode")} />
+              </div>
+              <div className="co-field">
+                <label htmlFor="city">Ville</label>
+                <input id="city" required autoComplete="address-level2" value={form.city} onChange={set("city")} />
+              </div>
+              <div className="co-field full">
+                <label htmlFor="country">Pays</label>
+                <input id="country" required autoComplete="country-name" value={form.country} onChange={set("country")} />
+              </div>
             </div>
-          ) : null}
+            <p className="co-ship">
+              <TruckIcon /> Livraison offerte, avec numéro de suivi envoyé par e-mail.
+            </p>
+          </section>
 
-          <button
-            className="btn btn-accent btn-lg btn-block"
-            type="submit"
-            style={{ marginTop: 18 }}
-            disabled={paying || !quote || !stripePromise}
-          >
-            {paying ? "Paiement en cours…" : quote ? `Payer ${formatPrice(quote.total)}` : "Payer"}
-          </button>
-          <p className="form-hint" style={{ marginTop: 10 }}>
-            Paiement sécurisé par Stripe. En payant, vous acceptez nos <Link href="/cgv">conditions générales de vente</Link>.
-          </p>
+          <section className="co-card">
+            <h2 className="co-h2">
+              <span className="co-num">3</span> Paiement
+              <span className="co-secure">
+                <LockIcon /> Chiffré et sécurisé
+              </span>
+            </h2>
+            {!stripePromise ? (
+              <div className="banner warning">Le paiement en ligne n&apos;est pas encore configuré.</div>
+            ) : quote ? (
+              <Elements
+                stripe={stripePromise}
+                options={{
+                  mode: "payment",
+                  amount: quote.amountCents,
+                  currency: "eur",
+                  locale: "fr",
+                  appearance: {
+                    theme: "stripe",
+                    variables: {
+                      colorPrimary: "#3d4a22",
+                      colorText: "#1d1f14",
+                      colorBackground: "#ffffff",
+                      borderRadius: "10px",
+                      fontFamily: "inherit",
+                    },
+                  },
+                }}
+              >
+                <PaymentElement />
+                <StripeBridge bridge={bridge} />
+              </Elements>
+            ) : quoteError ? null : (
+              <p className="co-hint">Chargement du paiement sécurisé…</p>
+            )}
+
+            {error || quoteError ? (
+              <div className="banner error" role="alert" style={{ marginTop: 14 }}>
+                {error || quoteError}
+              </div>
+            ) : null}
+
+            <button className="co-pay" type="submit" disabled={paying || !quote || !stripePromise}>
+              <LockIcon />
+              {paying ? "Paiement en cours…" : `Payer ${formatPrice(grandTotal)}`}
+            </button>
+            <p className="co-hint co-legal">
+              Paiement traité par Stripe : vos données bancaires ne transitent pas par notre site. En payant, vous acceptez nos{" "}
+              <Link href="/cgv">conditions générales de vente</Link>.
+            </p>
+          </section>
         </div>
 
-        <div className="summary-card">
-          <h2>Résumé</h2>
-          {(quote?.items || items).map((it, i) => (
-            <div className="summary-row" key={i}>
-              <span>
-                {it.name} × {it.qty}
-                {it.variant ? <small style={{ display: "block", color: "var(--ink-soft)" }}>{it.variant}</small> : null}
-              </span>
-              <span>{formatPrice(it.qty * it.price)}</span>
-            </div>
-          ))}
+        <aside className="co-summary">
+          <h2 className="co-h2">Votre commande</h2>
+          <ul className="co-items">
+            {shown.map((it, i) => {
+              const image = it.image || items[i]?.image;
+              return (
+                <li key={i}>
+                  <span className="co-thumb">
+                    {image ? <img src={image} alt="" /> : null}
+                    <span className="co-qty">{it.qty}</span>
+                  </span>
+                  <span className="co-item-name">
+                    {it.name}
+                    {it.variant ? <small>{it.variant}</small> : null}
+                  </span>
+                  <span className="co-item-price">{formatPrice(it.qty * it.price)}</span>
+                </li>
+              );
+            })}
+          </ul>
 
-          <div style={{ display: "flex", gap: 8, margin: "14px 0" }}>
+          <div className="co-code">
             <input
               aria-label="Code de réduction"
               placeholder="Code de réduction"
@@ -318,32 +370,83 @@ export default function CheckoutView() {
                 e.preventDefault();
                 applyCode();
               }}
-              style={{ flex: 1, minWidth: 0, padding: "10px 12px", border: "1px solid var(--border)", borderRadius: 8 }}
             />
-            <button type="button" className="btn btn-outline btn-sm" onClick={applyCode}>
+            <button type="button" onClick={applyCode}>
               Appliquer
             </button>
           </div>
-          {quote?.codeError ? <p className="form-hint" role="alert">{quote.codeError}</p> : null}
+          {quote?.codeError ? <p className="co-hint" role="alert">{quote.codeError}</p> : null}
 
-          {quote?.discount ? (
-            <div className="summary-row summary-discount">
-              <span>
-                Code <strong>{quote.discount.code}</strong>
-              </span>
-              <span>-{formatPrice(quote.discount.amount)}</span>
+          <dl className="co-totals">
+            <div>
+              <dt>Sous-total</dt>
+              <dd>{formatPrice(subtotal)}</dd>
             </div>
-          ) : null}
-          <div className="summary-row">
-            <span>Livraison</span>
-            <span>Gratuite</span>
-          </div>
-          <div className="summary-row total">
-            <span>Total</span>
-            <span>{formatPrice(quote ? quote.total : total)}</span>
-          </div>
-        </div>
+            {quote?.discount ? (
+              <div className="co-discount">
+                <dt>
+                  Code <strong>{quote.discount.code}</strong>
+                </dt>
+                <dd>-{formatPrice(quote.discount.amount)}</dd>
+              </div>
+            ) : null}
+            <div>
+              <dt>Livraison</dt>
+              <dd className="co-free">Offerte</dd>
+            </div>
+            <div className="co-total">
+              <dt>Total TTC</dt>
+              <dd>{formatPrice(grandTotal)}</dd>
+            </div>
+          </dl>
+
+          <ul className="co-reassure">
+            <li>
+              <LockIcon /> Paiement sécurisé par carte bancaire
+            </li>
+            <li>
+              <ReturnIcon /> Retours sous 14 jours
+            </li>
+            <li>
+              <ChatIcon /> SAV basé en France, réponse par e-mail
+            </li>
+          </ul>
+        </aside>
       </form>
     </main>
+  );
+}
+
+const iconProps = { width: 18, height: 18, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
+function LockIcon() {
+  return (
+    <svg {...iconProps}>
+      <rect x="4" y="11" width="16" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </svg>
+  );
+}
+function TruckIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M3 6h11v10H3zM14 10h4l3 3v3h-7" />
+      <circle cx="7" cy="18" r="2" />
+      <circle cx="17" cy="18" r="2" />
+    </svg>
+  );
+}
+function ReturnIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M9 14 4 9l5-5" />
+      <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
+    </svg>
+  );
+}
+function ChatIcon() {
+  return (
+    <svg {...iconProps}>
+      <path d="M21 12a8 8 0 0 1-11.8 7L4 20l1-4.6A8 8 0 1 1 21 12Z" />
+    </svg>
   );
 }
