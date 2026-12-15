@@ -309,7 +309,7 @@ export default function CheckoutView() {
                       colorText: "#1d1f14",
                       colorBackground: "#ffffff",
                       borderRadius: "10px",
-                      fontFamily: "inherit",
+                      fontFamily: "system-ui, -apple-system, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
                     },
                   },
                 }}
