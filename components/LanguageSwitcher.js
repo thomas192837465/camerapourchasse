@@ -20,8 +20,6 @@ export default function LanguageSwitcher({ className = "" }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
   const frPath = frPathOf(pathname);
-  // Le blog n'existe qu'en français : depuis un article, les autres langues mènent à l'accueil.
-  const isBlog = frPath.startsWith("/blog");
 
   useEffect(() => {
     if (!open) return;
@@ -48,7 +46,7 @@ export default function LanguageSwitcher({ className = "" }) {
       {open && (
         <ul className="lang-switch-menu" role="menu">
           {LANGS.map((l) => {
-            const href = isBlog && l !== DEFAULT_LANG ? localizePath(l, "/") : localizePath(l, frPath);
+            const href = localizePath(l, frPath);
             return (
               <li key={l} role="none">
                 {/* Lien <a> classique (rechargement complet) : la mise en page change de langue. */}

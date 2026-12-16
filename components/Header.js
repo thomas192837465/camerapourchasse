@@ -17,7 +17,7 @@ export default function Header({ content, categories = [], navItems: allNavItems
   const productsLabel = productsLabelProp || t("Nos caméras");
   const productsAllLabel = productsAllLabelProp || t("Toutes les caméras");
   // Le blog n'existe qu'en français : ses liens sont masqués dans les autres langues.
-  const notBlog = (href) => lang === "fr" || !String(href || "").startsWith("/blog");
+  const notBlog = () => true; // le blog est traduit dans toutes les langues depuis le 16/12/2026
   const navItems = allNavItems
     .filter((item) => notBlog(item.href))
     .map((item) => (item.children?.length ? { ...item, children: item.children.filter((c) => notBlog(c.href)) } : item));

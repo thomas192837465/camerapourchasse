@@ -9,7 +9,7 @@ import HomeHeroSlider from "@/components/HomeHeroSlider";
 import ProductCarousel from "@/components/ProductCarousel";
 import ContentBlocks from "@/components/ContentBlocks";
 import { HomeFamilies, HomeSpotlight, HomeAbout, HomeGuides, HomeFaq, HOME_FAQ } from "@/components/HomeSections";
-import { getPublishedPosts } from "@/lib/posts";
+import { getPublishedPosts } from "@/lib/i18n/data";
 import HomeHoliday, { isHolidaySeason } from "@/components/HomeHoliday";
 import { setLang, t, lp } from "@/lib/i18n/server";
 import { LANG_INFO } from "@/lib/i18n/config";
@@ -249,7 +249,7 @@ export default async function HomePage({ params }) {
       ) : null}
 
       {/* Le blog n'existe qu'en français */}
-      {lang === "fr" ? <HomeGuides posts={latestPosts} /> : null}
+      <HomeGuides posts={latestPosts} />
 
       <HomeFaq />
 

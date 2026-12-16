@@ -11,7 +11,7 @@ import { getSettings, getSiteCategories, buildCategoryTree, descendantSlugs, get
 import { setLang, getUiDict, t } from "@/lib/i18n/server";
 import { LANGS, LANG_INFO, isLang } from "@/lib/i18n/config";
 import { LangProvider } from "@/lib/i18n/client";
-import { getRecentPosts } from "@/lib/posts";
+import { getRecentPosts } from "@/lib/i18n/data";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import BlogTeaser from "@/components/BlogTeaser";
@@ -139,8 +139,7 @@ export default async function SiteLayout({ children, params }) {
         productsDropdown={navigation.productsDropdown === true}
       />
       {children}
-      {/* Le blog n'existe qu'en français */}
-      {lang === "fr" && <BlogTeaser posts={recentPosts} />}
+      <BlogTeaser posts={recentPosts} />
       <Footer content={shellContent} />
       <CartDrawer content={shellContent} productNames={lang === "fr" ? null : Object.fromEntries(allProducts.map((p) => [p.id, p.name]))} />
       <PromoPopup content={shellContent} />

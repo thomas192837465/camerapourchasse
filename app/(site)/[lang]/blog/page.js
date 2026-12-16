@@ -1,6 +1,5 @@
 import Link from "@/components/LocaleLink";
-import { getPublishedPosts, getCategoryCounts } from "@/lib/posts";
-import { getSettings } from "@/lib/i18n/data";
+import { getPublishedPosts, getCategoryCounts, getSettings } from "@/lib/i18n/data";
 import { pageMetadata } from "@/lib/metadata";
 import BlogCard from "@/components/BlogCard";
 import BlogSidebar from "@/components/BlogSidebar";
@@ -15,8 +14,8 @@ export const revalidate = 60;
 export async function generateMetadata({ params }) {
   setLang((await params).lang);
   return pageMetadata("/blog", {
-    title: "Blog",
-    description: "Guides et conseils WildTrail : choisir ses rangers, sa tenue militaire, son équipement tactique, de survie ou de bivouac, et l'entretenir.",
+    title: t("Blog"),
+    description: t("Guides et conseils WildTrail : choisir ses rangers, sa tenue militaire, son équipement tactique, de survie ou de bivouac, et l'entretenir."),
   });
 }
 
@@ -55,9 +54,9 @@ export default async function BlogIndexPage({ params, searchParams }) {
     <>
       <div className="container">
         <nav className="breadcrumb">
-          <Link href="/">Accueil</Link>
+          <Link href="/">{t("Accueil")}</Link>
           <span className="sep">/</span>
-          <span className="current">Blog</span>
+          <span className="current">{t("Blog")}</span>
         </nav>
       </div>
 
@@ -82,7 +81,7 @@ export default async function BlogIndexPage({ params, searchParams }) {
 
           {search ? (
             <p className="blog-search-status">
-              Résultats pour « {search} » ({filtered.length})
+              {t("Résultats pour « {search} » ({n})", { search, n: filtered.length })}
             </p>
           ) : null}
 
@@ -99,7 +98,7 @@ export default async function BlogIndexPage({ params, searchParams }) {
             </>
           ) : (
             <p style={{ color: "var(--ink-soft)" }}>
-              {search ? "Aucun article ne correspond à cette recherche." : "Aucun article pour le moment."}
+              {search ? t("Aucun article ne correspond à cette recherche.") : t("Aucun article pour le moment.")}
             </p>
           )}
 

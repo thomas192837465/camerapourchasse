@@ -17,7 +17,7 @@ export function homeTools(content) {
       ? { eyebrow: t("Guide de choix"), title: content.heroSecondaryText, href: content.heroSecondaryHref || "/produits", cta: t("Je choisis") }
       : null,
     // Le blog n'existe qu'en français.
-    getLang() === "fr" ? { eyebrow: t("Conseils"), title: t("Guides d'achat et comparatifs"), href: "/blog", cta: t("Lire les guides") } : null,
+    { eyebrow: t("Conseils"), title: t("Guides d'achat et comparatifs"), href: "/blog", cta: t("Lire les guides") },
     { eyebrow: t("Une question ?"), title: t("On vous conseille avant l'achat"), href: "/contact", cta: t("Nous écrire") },
   ].filter(Boolean);
 }

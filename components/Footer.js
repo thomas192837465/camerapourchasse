@@ -136,7 +136,7 @@ export default function Footer({ content }) {
         </div>
         {col(t("La boutique"), shop)}
         {/* Le blog n'existe qu'en français */}
-        {lang === "fr" ? col(t("Guides et conseils"), guides) : null}
+        {col(t("Guides et conseils"), guides)}
         {col(t("Aide"), help)}
         <div className="ft-col">
           <h4>{t("Informations")}</h4>
