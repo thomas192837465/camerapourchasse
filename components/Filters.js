@@ -1,18 +1,20 @@
 "use client";
 
 import { ChevronDownIcon } from "./Icons";
+import { useT } from "@/lib/i18n/client";
 
 /** Panneau de filtres (contrôlé) : l'état et le filtrage vivent dans FilterableResults, côté
  * navigateur, pour que cocher une case ou bouger le prix soit instantané (aucun aller-retour
  * serveur). */
 export default function Filters({ categories, allLabel, allSelected, onShowAll, selectedCategories, onToggleCategory, maxPrice, priceCeil = 500, onMaxPrice }) {
+  const t = useT();
   return (
     <aside className="filters">
-      <h2>Résultats</h2>
+      <h2>{t("Résultats")}</h2>
 
       <details className="filter-group" open>
         <summary>
-          Catégorie <ChevronDownIcon />
+          {t("Catégorie")} <ChevronDownIcon />
         </summary>
         <div className="filter-body">
           {allLabel ? (
@@ -36,7 +38,7 @@ export default function Filters({ categories, allLabel, allSelected, onShowAll, 
 
       <details className="filter-group" open>
         <summary>
-          Prix <ChevronDownIcon />
+          {t("Prix")} <ChevronDownIcon />
         </summary>
         <div className="filter-body">
           <div className="range-row">

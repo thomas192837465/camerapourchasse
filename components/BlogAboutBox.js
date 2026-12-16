@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 
 // Remplace une fausse fiche "auteur" : renvoie vers la vraie page Notre histoire du site.
 export default function BlogAboutBox({ title, text }) {

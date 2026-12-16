@@ -3,8 +3,10 @@
 import { useRef } from "react";
 import ProductCard from "./ProductCard";
 import { ChevronLeftIcon, ChevronRightIcon } from "./Icons";
+import { useT } from "@/lib/i18n/client";
 
 export default function ProductCarousel({ products }) {
+  const t = useT();
   const trackRef = useRef(null);
 
   function scrollByAmount(direction) {
@@ -22,7 +24,7 @@ export default function ProductCarousel({ products }) {
         type="button"
         className="carousel-nav prev"
         onClick={() => scrollByAmount(-1)}
-        aria-label="Produits précédents"
+        aria-label={t("Produits précédents")}
       >
         <ChevronLeftIcon />
       </button>
@@ -37,7 +39,7 @@ export default function ProductCarousel({ products }) {
         type="button"
         className="carousel-nav next"
         onClick={() => scrollByAmount(1)}
-        aria-label="Produits suivants"
+        aria-label={t("Produits suivants")}
       >
         <ChevronRightIcon />
       </button>

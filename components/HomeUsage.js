@@ -1,7 +1,8 @@
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import Image from "next/image";
 import FaIcon from "./FaIcon";
 import { ChevronRightIcon } from "./Icons";
+import { t } from "@/lib/i18n/server";
 
 /**
  * Guide de choix par usage (accueil) : 3 situations de terrain → les modèles adaptés.
@@ -51,7 +52,7 @@ export default function HomeUsage({ content, categories = [] }) {
                   <p>{item.text}</p>
                   {item.models ? <span className="usage-card-models">{item.models}</span> : null}
                   <span className="usage-card-cta">
-                    Voir les modèles <ChevronRightIcon />
+                    {t("Voir les modèles")} <ChevronRightIcon />
                   </span>
                 </span>
               </Link>

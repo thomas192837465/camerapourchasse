@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import ResultsView from "./ResultsView";
 import { productCategoryIds } from "@/lib/productUrl";
+import { useT, useLocalePath } from "@/lib/i18n/client";
 
 // Tranches de prix proposées ; seules celles qui contiennent au moins un produit s'affichent.
+// i18n-keys
 const PRICE_RANGES = [
   { key: "lt30", label: "Moins de 30 €", min: 0, max: 30 },
   { key: "30-60", label: "30 à 60 €", min: 30, max: 60 },
@@ -13,6 +15,7 @@ const PRICE_RANGES = [
   { key: "gt100", label: "Plus de 100 €", min: 100, max: Infinity },
 ];
 
+// i18n-keys
 const SORTS = [
   { key: "", label: "Pertinence" },
   { key: "price-asc", label: "Prix croissant" },
@@ -28,6 +31,8 @@ const inRange = (p, r) => typeof p.price !== "number" || (p.price >= r.min && p.
  * navigateur, instantanément. Sur le catalogue, la famille choisie est reportée dans l'adresse.
  */
 export default function FilterableResults({ subLinks = [], categories = [], scopes = {}, allLabel, products, lockedCategory, initialCategories = [], initialMaxPrice }) {
+  const t = useT();
+  const lp = useLocalePath();
   const [selected, setSelected] = useState(lockedCategory ? null : initialCategories[0] || null);
   const [range, setRange] = useState(() => {
     if (!Number.isFinite(initialMaxPrice)) return "";
@@ -43,7 +48,7 @@ export default function FilterableResults({ subLinks = [], categories = [], scop
     else params.delete("categorie");
     params.delete("max");
     const qs = params.toString();
-    window.history.replaceState(null, "", `/produits${qs ? `?${qs}` : ""}`);
+    window.history.replaceState(null, "", `${lp("/produits")}${qs ? `?${qs}` : ""}`);
   }
 
   const inCategory = useMemo(() => {
@@ -90,19 +95,19 @@ export default function FilterableResults({ subLinks = [], categories = [], scop
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
             <path d="M4 6h16M7 12h10M10 18h4" strokeLinecap="round" />
           </svg>
-          Filtrer
+          {t("Filtrer")}
           {activeCount ? <span className="shop-filter-badge">{activeCount}</span> : null}
         </button>
         <div className="shop-toolbar-right">
           <span className="shop-count">
-            {visible.length} produit{visible.length > 1 ? "s" : ""}
+            {visible.length > 1 ? t("{n} produits", { n: visible.length }) : t("{n} produit", { n: visible.length })}
           </span>
           <label className="shop-sort">
-            <span>Trier par</span>
+            <span>{t("Trier par")}</span>
             <select value={sort} onChange={(e) => setSort(e.target.value)}>
               {SORTS.map((s) => (
                 <option key={s.key} value={s.key}>
-                  {s.label}
+                  {t(s.label)}
                 </option>
               ))}
             </select>
@@ -111,18 +116,18 @@ export default function FilterableResults({ subLinks = [], categories = [], scop
       </div>
 
       <div className={`shop-drawer-overlay${drawer ? " is-open" : ""}`} onClick={() => setDrawer(false)} aria-hidden="true" />
-      <aside className={`shop-drawer${drawer ? " is-open" : ""}`} aria-label="Filtres" aria-hidden={!drawer}>
+      <aside className={`shop-drawer${drawer ? " is-open" : ""}`} aria-label={t("Filtres")} aria-hidden={!drawer}>
         <div className="shop-drawer-head">
-          <p>Filtrer</p>
-          <button type="button" onClick={() => setDrawer(false)} aria-label="Fermer les filtres">
+          <p>{t("Filtrer")}</p>
+          <button type="button" onClick={() => setDrawer(false)} aria-label={t("Fermer les filtres")}>
             ✕
           </button>
         </div>
         <div className="shop-drawer-body">
           {families.length > 1 ? (
             <fieldset className="shop-drawer-group">
-              <legend>Catégorie</legend>
-              {[{ slug: null, name: allLabel || "Tous les produits" }, ...families].map((c) => (
+              <legend>{t("Catégorie")}</legend>
+              {[{ slug: null, name: allLabel || t("Tous les produits") }, ...families].map((c) => (
                 <label key={c.slug || "all"} className="shop-option">
                   <input type="radio" name="shop-cat" checked={selected === c.slug} onChange={() => pickCategory(c.slug)} />
                   <span>{c.name}</span>
@@ -132,7 +137,7 @@ export default function FilterableResults({ subLinks = [], categories = [], scop
           ) : null}
           {subLinks.length ? (
             <div className="shop-drawer-group">
-              <p className="shop-drawer-legend">Catégorie</p>
+              <p className="shop-drawer-legend">{t("Catégorie")}</p>
               {subLinks.map((c) => (
                 <Link key={c.slug} href={`/produits/${c.slug}`} className="shop-option shop-option--link">
                   {c.name} <span aria-hidden="true">→</span>
@@ -142,8 +147,8 @@ export default function FilterableResults({ subLinks = [], categories = [], scop
           ) : null}
           {ranges.length > 1 ? (
             <fieldset className="shop-drawer-group">
-              <legend>Prix</legend>
-              {[{ key: "", label: "Tous les prix" }, ...ranges].map((r) => (
+              <legend>{t("Prix")}</legend>
+              {[{ key: "", label: t("Tous les prix") }, ...ranges.map((x) => ({ ...x, label: t(x.label) }))].map((r) => (
                 <label key={r.key || "all"} className="shop-option">
                   <input type="radio" name="shop-price" checked={range === r.key} onChange={() => setRange(r.key)} />
                   <span>{r.label}</span>
@@ -154,10 +159,10 @@ export default function FilterableResults({ subLinks = [], categories = [], scop
         </div>
         <div className="shop-drawer-foot">
           <button type="button" className="shop-drawer-clear" onClick={clearAll} disabled={!activeCount}>
-            Tout effacer
+            {t("Tout effacer")}
           </button>
           <button type="button" className="btn" onClick={() => setDrawer(false)}>
-            Voir {visible.length} produit{visible.length > 1 ? "s" : ""}
+            {visible.length > 1 ? t("Voir {n} produits", { n: visible.length }) : t("Voir {n} produit", { n: visible.length })}
           </button>
         </div>
       </aside>

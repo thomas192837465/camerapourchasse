@@ -1,13 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import { StarIcon, CheckIcon } from "./Icons";
 import { cloudinaryTransform } from "@/lib/cloudinaryUrl";
+import { useT } from "@/lib/i18n/client";
 
 const TRUNCATE_LENGTH = 110;
 
 function TestimonialCard({ item, hidden }) {
+  const t = useT();
   const [expanded, setExpanded] = useState(false);
   const rating = Math.round(item.rating || 5);
   const text = item.text || "";
@@ -27,7 +29,7 @@ function TestimonialCard({ item, hidden }) {
         {expanded || !isLong ? text : `${text.slice(0, TRUNCATE_LENGTH).trimEnd()}…`}
         {isLong && !expanded ? (
           <button type="button" className="testimonial-more" onClick={() => setExpanded(true)} tabIndex={hidden ? -1 : 0}>
-            Lire la suite
+            {t("Lire la suite")}
           </button>
         ) : null}
       </p>
@@ -35,7 +37,7 @@ function TestimonialCard({ item, hidden }) {
         <img
           className="testimonial-image"
           src={cloudinaryTransform(item.image.url, "w_400,q_auto,f_auto")}
-          alt={item.image.alt || `Photo envoyée par ${item.name}`}
+          alt={item.image.alt || t("Photo envoyée par {name}", { name: item.name })}
         />
       ) : null}
       <div className="testimonial-author">
@@ -43,7 +45,7 @@ function TestimonialCard({ item, hidden }) {
           <img
             className="review-avatar-img"
             src={cloudinaryTransform(item.avatar.url, "w_100,q_auto,f_auto")}
-            alt={item.avatar.alt || `Photo de profil de ${item.name}`}
+            alt={item.avatar.alt || t("Photo de profil de {name}", { name: item.name })}
           />
         ) : (
           <span className="avatar">{item.name.slice(0, 2).toUpperCase()}</span>
@@ -52,7 +54,7 @@ function TestimonialCard({ item, hidden }) {
       </div>
       {item.verified ? (
         <Link href="/produits" className="testimonial-verified" tabIndex={hidden ? -1 : 0}>
-          <CheckIcon /> Achat vérifié
+          <CheckIcon /> {t("Achat vérifié")}
         </Link>
       ) : null}
     </div>

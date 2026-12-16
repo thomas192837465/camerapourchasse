@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import BrandLogo from "./BrandLogo";
 import PaymentIcons from "./PaymentIcons";
+import LanguageSwitcher from "./LanguageSwitcher";
+import { useT, useLang } from "@/lib/i18n/client";
 import { addSubscriber } from "@/lib/subscribers";
 import { CONSENT_MODE, OPEN_CONSENT_EVENT } from "@/lib/gtag";
 
@@ -14,6 +16,7 @@ import { CONSENT_MODE, OPEN_CONSENT_EVENT } from "@/lib/gtag";
  * pour ne pas afficher un lien qui n'ouvrirait rien.
  */
 function CookiePreferencesLink() {
+  const t = useT();
   if (!CONSENT_MODE) return null;
   return (
     <button
@@ -29,12 +32,14 @@ function CookiePreferencesLink() {
         textAlign: "left",
       }}
     >
-      Préférences cookies
+      {t("Préférences cookies")}
     </button>
   );
 }
 
 export default function Footer({ content }) {
+  const t = useT();
+  const lang = useLang();
   const [subscribed, setSubscribed] = useState(false);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -48,32 +53,32 @@ export default function Footer({ content }) {
       await addSubscriber(email, "footer");
       setSubscribed(true);
     } catch (err) {
-      setError(err.message || "Une erreur est survenue, veuillez réessayer.");
+      setError(err.message || t("Une erreur est survenue, veuillez réessayer."));
     } finally {
       setSubmitting(false);
     }
   }
 
   const shop = [
-    ["Vêtements militaires", "/produits/vetements-militaires"],
-    ["Rangers et chaussures", "/produits/chaussures-militaires"],
-    ["Équipement tactique", "/produits/equipement-tactique"],
-    ["Survie", "/produits/survie"],
-    ["Bivouac", "/produits/bivouac"],
-    ["Camouflage et affût", "/produits/camouflage-affut"],
-    ["Optique et caméras", "/produits/optique-cameras"],
-    ["Tous les produits", "/produits"],
+    [t("Vêtements militaires"), "/produits/vetements-militaires"],
+    [t("Rangers et chaussures"), "/produits/chaussures-militaires"],
+    [t("Équipement tactique"), "/produits/equipement-tactique"],
+    [t("Survie"), "/produits/survie"],
+    [t("Bivouac"), "/produits/bivouac"],
+    [t("Camouflage et affût"), "/produits/camouflage-affut"],
+    [t("Optique et caméras"), "/produits/optique-cameras"],
+    [t("Tous les produits"), "/produits"],
   ];
   const guides = [
-    ["Bien choisir ses rangers", "/blog/rangers-comment-choisir"],
-    ["Composer un kit de survie", "/blog/kit-survie-contenu"],
-    ["Tous nos guides", "/blog"],
+    [t("Bien choisir ses rangers"), "/blog/rangers-comment-choisir"],
+    [t("Composer un kit de survie"), "/blog/kit-survie-contenu"],
+    [t("Tous nos guides"), "/blog"],
   ];
   const help = [
-    ["Nous contacter", "/contact"],
-    ["Livraison", "/livraison"],
-    ["Retours et remboursements", "/cgv"],
-    ["Qui sommes-nous", "/notre-histoire"],
+    [t("Nous contacter"), "/contact"],
+    [t("Livraison"), "/livraison"],
+    [t("Retours et remboursements"), "/cgv"],
+    [t("Qui sommes-nous"), "/notre-histoire"],
   ];
   const col = (title, links) => (
     <div className="ft-col">
@@ -89,29 +94,29 @@ export default function Footer({ content }) {
   );
 
   return (
-    <footer className="ft">
+    <footer className="ft footer">
       <div className="ft-trust">
         <div className="container ft-trust-inner">
-          <div><strong>Livraison offerte</strong><span>sans minimum d&apos;achat, avec suivi</span></div>
-          <div><strong>14 jours</strong><span>pour changer d&apos;avis</span></div>
-          <div><strong>Paiement sécurisé</strong><span>par carte bancaire</span></div>
-          <div><strong>SAV en France</strong><span>réponse par e-mail</span></div>
+          <div><strong>{t("Livraison offerte")}</strong><span>{t("sans minimum d'achat, avec suivi")}</span></div>
+          <div><strong>{t("14 jours")}</strong><span>{t("pour changer d'avis")}</span></div>
+          <div><strong>{t("Paiement sécurisé")}</strong><span>{t("par carte bancaire")}</span></div>
+          <div><strong>{t("SAV en France")}</strong><span>{t("réponse par e-mail")}</span></div>
         </div>
       </div>
 
       <div className="ft-news">
         <div className="container ft-news-inner">
           <div>
-            <h3>Conseils, nouveautés et bons plans</h3>
-            <p>Un e-mail de temps en temps : nos nouveaux guides, les arrivages et les offres. Désinscription en un clic.</p>
+            <h3>{t("Conseils, nouveautés et bons plans")}</h3>
+            <p>{t("Un e-mail de temps en temps : nos nouveaux guides, les arrivages et les offres. Désinscription en un clic.")}</p>
           </div>
           {subscribed ? (
-            <p className="ft-news-thanks">Merci, votre inscription est bien prise en compte.</p>
+            <p className="ft-news-thanks">{t("Merci, votre inscription est bien prise en compte.")}</p>
           ) : (
             <form onSubmit={handleSubscribe} className="ft-news-form">
-              <input type="email" name="email" required placeholder="Votre adresse e-mail" aria-label="E-mail" />
+              <input type="email" name="email" required placeholder={t("Votre adresse e-mail")} aria-label={t("E-mail")} />
               <button type="submit" disabled={submitting}>
-                {submitting ? "Envoi…" : "Je m'inscris"}
+                {submitting ? t("Envoi…") : t("Je m'inscris")}
               </button>
               {error ? <p className="ft-news-error">{error}</p> : null}
             </form>
@@ -121,31 +126,33 @@ export default function Footer({ content }) {
 
       <div className="container ft-main">
         <div className="ft-brand">
-          <Link href="/" className="logo footer-logo" aria-label="WildTrail, accueil">
+          <Link href="/" className="logo footer-logo" aria-label={t("WildTrail, accueil")}>
             <BrandLogo light />
           </Link>
           <p>{content.footerDescription}</p>
           <Link href="/notre-histoire" className="ft-more">
-            Découvrir notre démarche →
+            {t("Découvrir notre démarche →")}
           </Link>
         </div>
-        {col("La boutique", shop)}
-        {col("Guides et conseils", guides)}
-        {col("Aide", help)}
+        {col(t("La boutique"), shop)}
+        {/* Le blog n'existe qu'en français */}
+        {lang === "fr" ? col(t("Guides et conseils"), guides) : null}
+        {col(t("Aide"), help)}
         <div className="ft-col">
-          <h4>Informations</h4>
+          <h4>{t("Informations")}</h4>
           <ul>
-            <li><Link href="/mentions-legales">Mentions légales</Link></li>
-            <li><Link href="/cgv">Conditions générales de vente</Link></li>
-            <li><Link href="/livraison">Politique de livraison</Link></li>
+            <li><Link href="/mentions-legales">{t("Mentions légales")}</Link></li>
+            <li><Link href="/cgv">{t("Conditions générales de vente")}</Link></li>
+            <li><Link href="/livraison">{t("Politique de livraison")}</Link></li>
             <li><CookiePreferencesLink /></li>
+            <li><LanguageSwitcher className="footer-lang" /></li>
           </ul>
         </div>
       </div>
 
       <div className="ft-bottom">
         <div className="container ft-bottom-inner">
-          <span>© {new Date().getFullYear()} WildTrail. Tous droits réservés.</span>
+          <span>{t("© {year} WildTrail. Tous droits réservés.", { year: new Date().getFullYear() })}</span>
           <PaymentIcons methods={["cb", "visa", "mastercard"]} />
         </div>
       </div>

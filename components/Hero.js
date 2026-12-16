@@ -1,6 +1,8 @@
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import Image from "next/image";
 import { CameraIcon, StarIcon } from "./Icons";
+import { t, getLang } from "@/lib/i18n/server";
+import { LANG_INFO } from "@/lib/i18n/config";
 
 /**
  * Hero de la page d'accueil — bande sombre plein écran.
@@ -76,8 +78,8 @@ export default function Hero({ content, rating }) {
                   <StarIcon key={n} />
                 ))}
               </span>
-              <strong>{rating.average.toFixed(1).replace(".", ",")}/5</strong>
-              <span>· {rating.count} avis clients vérifiés</span>
+              <strong>{rating.average.toLocaleString(LANG_INFO[getLang()]?.intl || "fr-FR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}/5</strong>
+              <span>· {rating.count > 1 ? t("{n} avis clients vérifiés", { n: rating.count }) : t("{n} avis client vérifié", { n: rating.count })}</span>
             </p>
           ) : null}
         </div>

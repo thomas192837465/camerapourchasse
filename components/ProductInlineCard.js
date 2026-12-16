@@ -1,8 +1,8 @@
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import Image from "next/image";
 import TrustRating from "./TrustRating";
 import { CameraIcon, ChevronRightIcon } from "./Icons";
-import { formatPrice } from "@/lib/format";
+import { t, price } from "@/lib/i18n/server";
 import { productPath } from "@/lib/productUrl";
 
 /**
@@ -10,7 +10,7 @@ import { productPath } from "@/lib/productUrl";
  * automatiquement entre les sections). Lien vers la fiche : c'est là que se choisissent pack et
  * carte SD. Textes (étiquette, bouton) modifiables dans Admin → Réglages → Contenu → Page "Blog".
  */
-export default function ProductInlineCard({ product, note, label = "Notre sélection", cta = "Voir le produit" }) {
+export default function ProductInlineCard({ product, note, label = t("Notre sélection"), cta = t("Voir le produit") }) {
   if (!product) return null;
   const href = productPath(product);
   const image = product.images?.find((img) => img.url && img.type !== "video");
@@ -37,8 +37,8 @@ export default function ProductInlineCard({ product, note, label = "Notre sélec
         {text ? <p className="blog-product-card-text">{text}</p> : null}
         <div className="blog-product-card-foot">
           <span className="blog-product-card-price">
-            {formatPrice(product.price)}
-            {hasDiscount ? <s>{formatPrice(product.compareAtPrice)}</s> : null}
+            {price(product.price)}
+            {hasDiscount ? <s>{price(product.compareAtPrice)}</s> : null}
           </span>
           <Link href={href} className="btn btn-primary btn-sm">
             {cta} <ChevronRightIcon />

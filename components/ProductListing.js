@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import FilterableResults from "./FilterableResults";
 import ContentBlocks from "./ContentBlocks";
 import CategoryGuide from "./CategoryGuide";
@@ -7,6 +7,7 @@ import { buildFaqJsonLd } from "@/lib/schema";
 import { renderRichText } from "@/lib/richText";
 import { isInFilters, buildCategoryTree, categoryScopes } from "@/lib/categories";
 import { cloudinaryTransform } from "@/lib/cloudinaryUrl";
+import { t, lp } from "@/lib/i18n/server";
 
 export default function ProductListing({
   categories,
@@ -21,22 +22,22 @@ export default function ProductListing({
   introBlocks,
   pricingBlocks,
   comparison,
-  listingLabel = "Nos caméras",
+  listingLabel = t("Nos caméras"),
   initialMaxPrice,
-  allLabel = "Toutes nos caméras",
+  allLabel = t("Toutes nos caméras"),
 }) {
   const breadcrumbJsonLd = category
     ? {
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Accueil", item: `${siteUrl}/` },
-          { "@type": "ListItem", position: 2, name: listingLabel, item: `${siteUrl}/produits` },
+          { "@type": "ListItem", position: 1, name: t("Accueil"), item: `${siteUrl}${lp("/")}` },
+          { "@type": "ListItem", position: 2, name: listingLabel, item: `${siteUrl}${lp("/produits")}` },
           ...[...ancestors, category].map((c, i) => ({
             "@type": "ListItem",
             position: 3 + i,
             name: c.name,
-            item: `${siteUrl}/produits/${c.slug}`,
+            item: `${siteUrl}${lp(`/produits/${c.slug}`)}`,
           })),
         ],
       }
@@ -61,7 +62,7 @@ export default function ProductListing({
 
       {category ? (
         <nav className="breadcrumb">
-          <Link href="/">Accueil</Link>
+          <Link href="/">{t("Accueil")}</Link>
           <span className="sep">/</span>
           <Link href="/produits">{listingLabel}</Link>
           {ancestors.map((a) => (
@@ -79,7 +80,7 @@ export default function ProductListing({
       {intro ? <p className="listing-intro" dangerouslySetInnerHTML={{ __html: renderRichText(intro) }} /> : null}
 
       {showTiles ? (
-        <nav className="subcategory-tiles" aria-label={`Sous-catégories de ${category?.name || title}`}>
+        <nav className="subcategory-tiles" aria-label={t("Sous-catégories de {name}", { name: category?.name || title })}>
           {subcategories.map((sub) => (
             <Link key={sub.slug} href={`/produits/${sub.slug}`} className="subcategory-tile">
               {sub.image?.url ? (

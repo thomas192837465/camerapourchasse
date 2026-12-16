@@ -1,6 +1,7 @@
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import Image from "next/image";
 import ProductCarousel from "./ProductCarousel";
+import { t } from "@/lib/i18n/server";
 
 /**
  * Bloc « univers » de l'accueil (structure soldat.fr / surplus-militaires.fr) : titre centré,
@@ -27,7 +28,7 @@ export default function HomeUniverse({ category, subs, products }) {
       <ProductCarousel products={products} />
       <div className="home-universe-more">
         <Link href={`/produits/${category.slug}`} className="btn btn-primary">
-          Tout voir : {category.name}
+          {t("Tout voir : {name}", { name: category.name })}
         </Link>
       </div>
     </section>

@@ -1,6 +1,7 @@
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import Image from "next/image";
 import ProductCarousel from "./ProductCarousel";
+import { t } from "@/lib/i18n/server";
 
 /**
  * Bloc d'un rayon sur l'accueil (structure « magasin spécialiste ») : un titre centré, une tuile
@@ -17,7 +18,7 @@ export default function HomeRayonRail({ rayon, products, cover }) {
           <span className="rayon-rail-shade" aria-hidden="true" />
           <span className="rayon-rail-label">
             <strong>{rayon.name}</strong>
-            <span>Voir le rayon →</span>
+            <span>{t("Voir la catégorie →")}</span>
           </span>
         </Link>
         <ProductCarousel products={products} />

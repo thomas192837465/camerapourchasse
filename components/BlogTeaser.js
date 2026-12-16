@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import BlogCard from "./BlogCard";
 
 // Bande "derniers articles" affichée en bas de chaque page, juste au-dessus du pied de page —

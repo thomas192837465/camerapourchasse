@@ -1,4 +1,4 @@
-import { formatPrice } from "@/lib/format";
+import { t, price } from "@/lib/i18n/server";
 
 // Tableau comparatif de la gamme (Admin → Contenu → « Page Nos caméras »). Les lignes sont
 // saisies dans l'admin ; le prix est lu en direct sur le produit dont le nom contient le modèle
@@ -10,7 +10,7 @@ export default function ProductComparisonTable({ title, rows = [], products = []
   const priceOf = (model) => {
     const needle = new RegExp(`\\b${model.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "i");
     const product = products.find((p) => needle.test(p.name || ""));
-    return product ? formatPrice(product.price) : "";
+    return product ? price(product.price) : "";
   };
   const hasEnergy = lines.some((r) => r.energy);
   const hasNight = lines.some((r) => r.night);
@@ -22,11 +22,11 @@ export default function ProductComparisonTable({ title, rows = [], products = []
         <table className="compare-table">
           <thead>
             <tr>
-              <th>Modèle</th>
-              <th>Connexion</th>
-              {hasEnergy ? <th>Énergie</th> : null}
-              {hasNight ? <th>Vision nocturne</th> : null}
-              <th>Prix</th>
+              <th>{t("Modèle")}</th>
+              <th>{t("Connexion")}</th>
+              {hasEnergy ? <th>{t("Énergie")}</th> : null}
+              {hasNight ? <th>{t("Vision nocturne")}</th> : null}
+              <th>{t("Prix")}</th>
             </tr>
           </thead>
           <tbody>

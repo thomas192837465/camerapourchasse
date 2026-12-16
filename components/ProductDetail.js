@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import ProductInteractive from "./ProductInteractive";
 import ProductCarousel from "./ProductCarousel";
 import ContentBlocks from "./ContentBlocks";
@@ -8,9 +8,10 @@ import { productPath } from "@/lib/productUrl";
 import ProductGallery from "./ProductGallery";
 import ProductBuyBox from "./ProductBuyBox";
 import ProductStory from "./ProductStory";
+import { t, lp } from "@/lib/i18n/server";
 
-export default function ProductDetail({ story, bundleProducts = [], product, category, categoryPath, related, siteName, siteUrl = "", bundle, testimonials, trustBadges, brandPoints, contactEmail, qtyTiers, promo, texts = {}, listingLabel = "Nos caméras" }) {
-  const productUrl = `${siteUrl}${productPath(product)}`;
+export default function ProductDetail({ story, bundleProducts = [], product, category, categoryPath, related, siteName, siteUrl = "", bundle, testimonials, trustBadges, brandPoints, contactEmail, qtyTiers, promo, texts = {}, listingLabel = t("Nos caméras") }) {
+  const productUrl = `${siteUrl}${lp(productPath(product))}`;
   const faq = [...(story?.faq || []), ...(product.faq || [])].filter((f) => f.question && f.answer);
   // Produits du catalogue (hors caméras Shopify) : nouvelle fiche (galerie, choix taille/couleur, guide).
   const isCatalog = Boolean(product.options);
@@ -66,9 +67,9 @@ export default function ProductDetail({ story, bundleProducts = [], product, cat
   };
 
   const breadcrumbItems = [
-    { name: "Accueil", url: `${siteUrl}/` },
-    { name: listingLabel, url: `${siteUrl}/produits` },
-    ...(categoryPath || (category ? [category] : [])).map((c) => ({ name: c.name, url: `${siteUrl}/produits/${c.slug}` })),
+    { name: t("Accueil"), url: `${siteUrl}${lp("/")}` },
+    { name: listingLabel, url: `${siteUrl}${lp("/produits")}` },
+    ...(categoryPath || (category ? [category] : [])).map((c) => ({ name: c.name, url: `${siteUrl}${lp(`/produits/${c.slug}`)}` })),
     { name: product.name, url: productUrl },
   ];
 
@@ -104,8 +105,8 @@ export default function ProductDetail({ story, bundleProducts = [], product, cat
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
         ) : null}
 
-        <nav className="breadcrumb" aria-label="Fil d'Ariane">
-          <Link href="/">Accueil</Link>
+        <nav className="breadcrumb" aria-label={t("Fil d'Ariane")}>
+          <Link href="/">{t("Accueil")}</Link>
           <span className="sep">/</span>
           <Link href="/produits">{listingLabel}</Link>
           {(categoryPath || (category ? [category] : [])).map((c) => (
@@ -158,7 +159,7 @@ export default function ProductDetail({ story, bundleProducts = [], product, cat
       {related.length ? (
         <section className="section">
           <div className="container">
-            <h2 className="reco-title">{texts.relatedTitle || "Vous pourriez aussi aimer"}</h2>
+            <h2 className="reco-title">{texts.relatedTitle || t("Vous pourriez aussi aimer")}</h2>
             <ProductCarousel products={related} />
           </div>
         </section>

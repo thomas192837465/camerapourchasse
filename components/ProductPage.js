@@ -1,11 +1,12 @@
-import { getRelatedProducts, getBundledVariant, getPublishedProducts } from "@/lib/products";
-import { getSiteCategories, categoryAncestors } from "@/lib/categories";
-import { getSettings } from "@/lib/settings";
+import { getRelatedProducts, getBundledVariant, getPublishedProducts } from "@/lib/i18n/data";
+import { getSiteCategories, categoryAncestors } from "@/lib/i18n/data";
+import { getSettings } from "@/lib/i18n/data";
 import { defaultContent } from "@/lib/defaults";
 import { pageMetadata } from "@/lib/metadata";
 import { productPath } from "@/lib/productUrl";
 import ProductDetail from "@/components/ProductDetail";
-import { getProductContent } from "@/lib/productContent";
+import { getProductContent } from "@/lib/i18n/data";
+import { t } from "@/lib/i18n/server";
 
 /** Métadonnées d'une fiche produit (servie sur /produits/{slug}, voir lib/productUrl.js). */
 export function productMetadata(product) {
@@ -60,7 +61,7 @@ export default async function ProductPage({ product }) {
       trustBadges={content.trustBadges}
       brandPoints={content.homeStoryPoints}
       contactEmail={legal.email}
-      listingLabel={navigation.productsLabel || "Nos caméras"}
+      listingLabel={navigation.productsLabel || t("Nos caméras")}
       texts={{ ...defaultContent.pdpTexts, ...(content.pdpTexts || {}) }}
       qtyTiers={content.qtyTiersEnabled !== false ? content.qtyTiers : []}
       promo={{

@@ -7,6 +7,7 @@ import {
   readStoredConsent,
   saveConsent,
 } from "@/lib/gtag";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Bannière de consentement aux cookies (RGPD / directive ePrivacy).
@@ -30,6 +31,8 @@ import {
  * que l'expression d'un nouveau choix.
  */
 
+// Libellés traduits à l'affichage avec t(purpose.title) / t(purpose.description).
+// i18n-keys
 const PURPOSES = [
   {
     key: "analytics",
@@ -46,6 +49,7 @@ const PURPOSES = [
 ];
 
 export default function ConsentBanner() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [detailed, setDetailed] = useState(false);
   const [choices, setChoices] = useState({ analytics: false, ads: false });
@@ -84,15 +88,13 @@ export default function ConsentBanner() {
     <div style={overlay} role="dialog" aria-modal="false" aria-labelledby="consent-title">
       <div style={panel}>
         <h2 id="consent-title" style={title}>
-          Cookies et mesure d&apos;audience
+          {t("Cookies et mesure d'audience")}
         </h2>
 
         <p style={text}>
-          Nous utilisons des cookies pour faire fonctionner la boutique, mesurer
-          l&apos;audience du site et évaluer nos campagnes publicitaires. Les cookies
-          strictement nécessaires (panier, session, sécurité) sont toujours actifs ;
-          les autres dépendent de vous. Vous pouvez changer d&apos;avis à tout moment
-          depuis le lien « Préférences cookies » en bas de page.
+          {t(
+            "Nous utilisons des cookies pour faire fonctionner la boutique, mesurer l'audience du site et évaluer nos campagnes publicitaires. Les cookies strictement nécessaires (panier, session, sécurité) sont toujours actifs ; les autres dépendent de vous. Vous pouvez changer d'avis à tout moment depuis le lien « Préférences cookies » en bas de page."
+          )}
         </p>
 
         {detailed ? (
@@ -108,8 +110,8 @@ export default function ConsentBanner() {
                   style={{ marginTop: "0.25rem", flexShrink: 0 }}
                 />
                 <span>
-                  <strong style={{ display: "block" }}>{purpose.title}</strong>
-                  <span style={purposeDesc}>{purpose.description}</span>
+                  <strong style={{ display: "block" }}>{t(purpose.title)}</strong>
+                  <span style={purposeDesc}>{t(purpose.description)}</span>
                 </span>
               </label>
             ))}
@@ -122,14 +124,14 @@ export default function ConsentBanner() {
             style={{ ...button, ...buttonPrimary }}
             onClick={() => decide({ analytics: true, ads: true })}
           >
-            Tout accepter
+            {t("Tout accepter")}
           </button>
           <button
             type="button"
             style={{ ...button, ...buttonSecondary }}
             onClick={() => decide({ analytics: false, ads: false })}
           >
-            Tout refuser
+            {t("Tout refuser")}
           </button>
           {detailed ? (
             <button
@@ -137,11 +139,11 @@ export default function ConsentBanner() {
               style={{ ...button, ...buttonSecondary }}
               onClick={() => decide(choices)}
             >
-              Enregistrer mes choix
+              {t("Enregistrer mes choix")}
             </button>
           ) : (
             <button type="button" style={buttonLink} onClick={() => setDetailed(true)}>
-              Personnaliser
+              {t("Personnaliser")}
             </button>
           )}
         </div>

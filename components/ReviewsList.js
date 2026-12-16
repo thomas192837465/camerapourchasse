@@ -1,5 +1,6 @@
 import TrustRating from "./TrustRating";
 import { cloudinaryTransform } from "@/lib/cloudinaryUrl";
+import { t } from "@/lib/i18n/server";
 
 export default function ReviewsList({ reviews, rating }) {
   const valid = (reviews || []).filter((r) => r.name && r.text);
@@ -16,7 +17,7 @@ export default function ReviewsList({ reviews, rating }) {
                 <img
                   className="review-avatar-img"
                   src={cloudinaryTransform(r.avatar.url, "w_100,q_auto,f_auto")}
-                  alt={`Photo de profil de ${r.name}`}
+                  alt={t("Photo de profil de {name}", { name: r.name })}
                 />
               ) : (
                 <span className="avatar">{r.name.slice(0, 2).toUpperCase()}</span>
@@ -35,7 +36,7 @@ export default function ReviewsList({ reviews, rating }) {
                         <img
                           className="review-photo"
                           src={cloudinaryTransform(p.url, "w_150,q_auto,f_auto")}
-                          alt={p.alt || `Photo envoyée par ${r.name} avec son avis`}
+                          alt={p.alt || t("Photo envoyée par {name} avec son avis", { name: r.name })}
                           key={pi}
                         />
                       ))}
@@ -46,7 +47,7 @@ export default function ReviewsList({ reviews, rating }) {
           ))}
         </div>
       ) : (
-        <p style={{ marginTop: 14, color: "var(--ink-soft)" }}>Aucun avis pour le moment.</p>
+        <p style={{ marginTop: 14, color: "var(--ink-soft)" }}>{t("Aucun avis pour le moment.")}</p>
       )}
     </div>
   );

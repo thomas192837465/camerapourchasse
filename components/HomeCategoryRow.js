@@ -1,6 +1,7 @@
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import Image from "next/image";
 import ProductCard from "./ProductCard";
+import { t } from "@/lib/i18n/server";
 
 /**
  * Rangée « catégorie » de l'accueil : grande photo d'ambiance cliquable + 4 produits en grille.
@@ -15,7 +16,7 @@ export default function HomeCategoryRow({ category, products, reverse = false })
         <span className="home-catrow-text">
           <span className="home-catrow-title">{category.name}</span>
           {category.intro ? <span className="home-catrow-intro">{category.intro}</span> : null}
-          <span className="home-catrow-cta">Voir la catégorie →</span>
+          <span className="home-catrow-cta">{t("Voir la catégorie →")}</span>
         </span>
       </Link>
       <div className="home-catrow-grid">

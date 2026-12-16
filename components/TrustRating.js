@@ -1,5 +1,9 @@
-import { StarIcon } from "./Icons";
+"use client";
 
+import { StarIcon } from "./Icons";
+import { useT } from "@/lib/i18n/client";
+
+// i18n-keys
 const LABELS = [
   { min: 4.5, label: "Excellent" },
   { min: 3.5, label: "Très bien" },
@@ -12,8 +16,9 @@ const LABELS = [
 // popularisées par les plateformes d'avis, sans en revendiquer le label (ce ne sont pas des
 // avis certifiés par un tiers, seulement ceux collectés directement par le site).
 export default function TrustRating({ average = 0, count, showLabel = true, size = "md" }) {
+  const t = useT();
   const rounded = Math.round(average);
-  const label = LABELS.find((l) => average >= l.min)?.label || "Moyen";
+  const label = t(LABELS.find((l) => average >= l.min)?.label || "Moyen");
 
   return (
     <div className={`trust-rating trust-rating-${size}`}>
@@ -29,11 +34,11 @@ export default function TrustRating({ average = 0, count, showLabel = true, size
           <>
             <strong className="trust-rating-label">{label}</strong>
             <span className="trust-rating-count">
-              {average.toFixed(1)}/5 · {count} avis
+              {average.toFixed(1)}/5 · {t("{n} avis", { n: count })}
             </span>
           </>
         ) : (
-          <span className="trust-rating-count">Aucun avis pour le moment</span>
+          <span className="trust-rating-count">{t("Aucun avis pour le moment")}</span>
         )
       ) : null}
     </div>

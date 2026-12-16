@@ -6,12 +6,13 @@ import { addSubscriber } from "@/lib/subscribers";
 import { CONSENT_DECIDED_EVENT, consentDecided } from "@/lib/gtag";
 import { CloseIcon } from "./Icons";
 import { storeDiscountCode } from "@/lib/discountCode";
+import { useT, useLocalePath } from "@/lib/i18n/client";
 
 const SEEN_KEY = "wt_promo_popup_seen";
 const DELAY_MS = 15000;
 
 // Dessin de la couche à gratter : sable, hachures, un fusil stylisé et « GRATTEZ ».
-function paintCover(ctx, w, h) {
+function paintCover(ctx, w, h, label) {
   ctx.globalCompositeOperation = "source-over";
   const g = ctx.createLinearGradient(0, 0, w, h);
   g.addColorStop(0, "#c9b98e");
@@ -52,10 +53,12 @@ function paintCover(ctx, w, h) {
   ctx.fillStyle = "#1d1f14";
   ctx.font = `700 ${Math.round(w / 10)}px system-ui, sans-serif`;
   ctx.textAlign = "center";
-  ctx.fillText("GRATTEZ", w / 2, h - 18);
+  ctx.fillText(label, w / 2, h - 18);
 }
 
 function ScratchCard({ onDone, done }) {
+  const t = useT();
+  const coverLabel = t("GRATTEZ");
   const ref = useRef(null);
   const drawing = useRef(false);
 
@@ -67,7 +70,9 @@ function ScratchCard({ onDone, done }) {
     c.height = height * dpr;
     const ctx = c.getContext("2d");
     ctx.scale(dpr, dpr);
-    paintCover(ctx, width, height);
+    paintCover(ctx, width, height, coverLabel);
+    // Dessiné une seule fois : la langue ne change pas sans rechargement de la page.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function scratch(e) {
@@ -98,8 +103,8 @@ function ScratchCard({ onDone, done }) {
   return (
     <div className={`scratch-card${done ? " is-done" : ""}`}>
       <div className="scratch-prize">
-        <strong>5 €</strong>
-        <span>offerts</span>
+        <strong>{t("5 €")}</strong>
+        <span>{t("offerts")}</span>
       </div>
       <canvas
         ref={ref}
@@ -112,7 +117,7 @@ function ScratchCard({ onDone, done }) {
         onPointerMove={scratch}
         onPointerUp={check}
         onPointerCancel={check}
-        aria-label="Case à gratter"
+        aria-label={t("Case à gratter")}
       />
     </div>
   );
@@ -128,7 +133,9 @@ export default function PromoPopup({ content }) {
   const [email, setEmail] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const onCheckout = usePathname().startsWith("/commande");
+  const t = useT();
+  const lp = useLocalePath();
+  const onCheckout = usePathname().startsWith(lp("/commande"));
 
   useEffect(() => {
     if (content.promoPopupEnabled === false || onCheckout) return undefined;
@@ -157,8 +164,8 @@ export default function PromoPopup({ content }) {
 
   useEffect(() => {
     if (step === "scratch" && revealed.every(Boolean)) {
-      const t = setTimeout(() => setStep("won"), 700);
-      return () => clearTimeout(t);
+      const timer = setTimeout(() => setStep("won"), 700);
+      return () => clearTimeout(timer);
     }
     return undefined;
   }, [revealed, step]);
@@ -188,7 +195,7 @@ export default function PromoPopup({ content }) {
       } catch {}
       setStep("success");
     } catch (err) {
-      setError(err.message || "Une erreur est survenue, réessayez.");
+      setError(err.message || t("Une erreur est survenue, réessayez."));
     } finally {
       setSubmitting(false);
     }
@@ -198,49 +205,49 @@ export default function PromoPopup({ content }) {
 
   return (
     <div className="promo-popup-overlay" onClick={close}>
-      <div className="promo-popup scratch-popup" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Jeu à gratter">
-        <button type="button" className="promo-popup-close" onClick={close} aria-label="Fermer">
+      <div className="promo-popup scratch-popup" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={t("Jeu à gratter")}>
+        <button type="button" className="promo-popup-close" onClick={close} aria-label={t("Fermer")}>
           <CloseIcon />
         </button>
 
         {step === "scratch" ? (
           <div className="scratch-body">
-            <h2 className="scratch-title">Grattez les trois cases</h2>
-            <p className="scratch-text">Trois fois le même montant ? Il est pour vous, sur votre première commande.</p>
+            <h2 className="scratch-title">{t("Grattez les trois cases")}</h2>
+            <p className="scratch-text">{t("Trois fois le même montant ? Il est pour vous, sur votre première commande.")}</p>
             <div className="scratch-grid">
               {[0, 1, 2].map((i) => (
                 <ScratchCard key={i} done={revealed[i]} onDone={() => setRevealed((r) => r.map((v, k) => (k === i ? true : v)))} />
               ))}
             </div>
             <button type="button" className="scratch-refuse" onClick={close}>
-              Je ne veux pas de réduction
+              {t("Je ne veux pas de réduction")}
             </button>
           </div>
         ) : null}
 
         {step === "won" ? (
           <div className="scratch-body">
-            <h2 className="scratch-title">5 € offerts sur votre première commande</h2>
-            <p className="scratch-text">Indiquez votre e-mail : on vous envoie votre code tout de suite.</p>
+            <h2 className="scratch-title">{t("5 € offerts sur votre première commande")}</h2>
+            <p className="scratch-text">{t("Indiquez votre e-mail : on vous envoie votre code tout de suite.")}</p>
             <form onSubmit={handleSubmit} className="scratch-form">
-              <input type="email" required placeholder="votre@email.fr" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input type="email" required placeholder={t("votre@email.fr")} value={email} onChange={(e) => setEmail(e.target.value)} />
               <button type="submit" disabled={submitting}>
-                {submitting ? "Envoi…" : "Recevoir mon code"}
+                {submitting ? t("Envoi…") : t("Recevoir mon code")}
               </button>
             </form>
             {error ? <p className="promo-popup-error">{error}</p> : null}
             <button type="button" className="scratch-refuse" onClick={close}>
-              Je ne veux pas de réduction
+              {t("Je ne veux pas de réduction")}
             </button>
           </div>
         ) : null}
 
         {step === "success" ? (
           <div className="scratch-body">
-            <h2 className="scratch-title">Votre code vous attend dans vos e-mails</h2>
-            <p className="scratch-text">Pensez à regarder dans les courriers indésirables si vous ne le voyez pas.</p>
+            <h2 className="scratch-title">{t("Votre code vous attend dans vos e-mails")}</h2>
+            <p className="scratch-text">{t("Pensez à regarder dans les courriers indésirables si vous ne le voyez pas.")}</p>
             <button type="button" className="scratch-cta" onClick={close}>
-              Continuer mes achats
+              {t("Continuer mes achats")}
             </button>
           </div>
         ) : null}

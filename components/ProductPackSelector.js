@@ -1,6 +1,8 @@
+"use client";
+
 import FaIcon from "./FaIcon";
 import { cloudinaryTransform } from "@/lib/cloudinaryUrl";
-import { formatPrice } from "@/lib/format";
+import { useT, usePrice } from "@/lib/i18n/client";
 
 
 // Sélecteur "formule" pour les produits Shopify vendus avec un pack (ex : "Caméra seule" / "Pack
@@ -9,6 +11,8 @@ import { formatPrice } from "@/lib/format";
 // contenir un contrôle interactif (ex : le choix de la capacité de la carte SD via `extra`) sans
 // imbrication invalide.
 export default function ProductPackSelector({ variants, selectedId, onSelect }) {
+  const t = useT();
+  const price = usePrice();
   return (
     <div className="pack-selector" role="radiogroup">
       {variants.map((v) => {
@@ -59,11 +63,11 @@ export default function ProductPackSelector({ variants, selectedId, onSelect }) 
 
             <span className="pack-option-price">
               {v.compareAtPrice > v.price ? (
-                <span className="compare">{formatPrice(v.compareAtPrice)}</span>
+                <span className="compare">{price(v.compareAtPrice)}</span>
               ) : null}
-              <strong>{formatPrice(v.price)}</strong>
-              {savings > 0 ? <span className="pack-option-savings">Économie réelle : {formatPrice(savings)}</span> : null}
-              <span className="pack-option-stock">{v.availableForSale ? "Disponible" : "Rupture de stock"}</span>
+              <strong>{price(v.price)}</strong>
+              {savings > 0 ? <span className="pack-option-savings">{t("Économie réelle : {prix}", { prix: price(savings) })}</span> : null}
+              <span className="pack-option-stock">{v.availableForSale ? t("Disponible") : t("Rupture de stock")}</span>
             </span>
           </label>
         );

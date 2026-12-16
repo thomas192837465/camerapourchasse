@@ -1,14 +1,26 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import Image from "next/image";
 import { CartIcon, UserIcon, ChevronDownIcon, MenuIcon, CloseIcon, SearchIcon } from "./Icons";
 import { useCart } from "@/lib/cart-context";
 import BrandLogo from "./BrandLogo";
+import LanguageSwitcher from "./LanguageSwitcher";
+import { useT, useLang, useLocalePath } from "@/lib/i18n/client";
 
-export default function Header({ content, categories = [], navItems = [], productsLabel = "Nos caméras", productsAllLabel = "Toutes les caméras", productsDropdown = false }) {
+export default function Header({ content, categories = [], navItems: allNavItems = [], productsLabel: productsLabelProp, productsAllLabel: productsAllLabelProp, productsDropdown = false }) {
   const { count, openDrawer } = useCart();
+  const t = useT();
+  const lang = useLang();
+  const lp = useLocalePath();
+  const productsLabel = productsLabelProp || t("Nos caméras");
+  const productsAllLabel = productsAllLabelProp || t("Toutes les caméras");
+  // Le blog n'existe qu'en français : ses liens sont masqués dans les autres langues.
+  const notBlog = (href) => lang === "fr" || !String(href || "").startsWith("/blog");
+  const navItems = allNavItems
+    .filter((item) => notBlog(item.href))
+    .map((item) => (item.children?.length ? { ...item, children: item.children.filter((c) => notBlog(c.href)) } : item));
   const [mobileOpen, setMobileOpen] = useState(false);
 
   function closeMobile() {
@@ -28,7 +40,7 @@ export default function Header({ content, categories = [], navItems = [], produc
 
   const announcements = (content.announcementText || "")
     .split("·")
-    .map((t) => t.trim())
+    .map((s) => s.trim())
     .filter(Boolean);
 
   return (
@@ -37,15 +49,15 @@ export default function Header({ content, categories = [], navItems = [], produc
       <div className="announcement-bar announcement-bar--v2">
         <div className="container announcement-inner">
           <div className="announcement-msgs" style={{ "--n": announcements.length }}>
-            {announcements.map((t, i) => (
+            {announcements.map((msg, i) => (
               <span key={i} className="announcement-msg" style={{ "--i": i }}>
                 <AnnouncementIcon index={i} />
-                {t}
+                {msg}
               </span>
             ))}
           </div>
           {navItems.length ? (
-            <nav className="announcement-links" aria-label="Liens utiles">
+            <nav className="announcement-links" aria-label={t("Liens utiles")}>
               {navItems.map((item) => (
                 <Link key={item.id} href={item.href || "#"}>
                   {item.label}
@@ -58,17 +70,17 @@ export default function Header({ content, categories = [], navItems = [], produc
     ) : null}
     <header className="site-header">
       <div className="container">
-        <Link href="/" className="logo" onClick={closeMobile} aria-label="WildTrail, accueil">
+        <Link href="/" className="logo" onClick={closeMobile} aria-label={t("WildTrail, accueil")}>
           <BrandLogo light />
         </Link>
 
         {/* Recherche : envoie vers /produits?q=… (recherche sur le nom des produits). */}
-        <form className="header-search" action="/produits" method="get" role="search">
+        <form className="header-search" action={lp("/produits")} method="get" role="search">
           <label htmlFor="header-q" className="sr-only">
-            Rechercher un produit
+            {t("Rechercher un produit")}
           </label>
-          <input id="header-q" type="search" name="q" placeholder="Rechercher une veste, des rangers, un kit de survie…" />
-          <button type="submit" aria-label="Rechercher">
+          <input id="header-q" type="search" name="q" placeholder={t("Rechercher une veste, des rangers, un kit de survie…")} />
+          <button type="submit" aria-label={t("Rechercher")}>
             <SearchIcon />
           </button>
         </form>
@@ -136,19 +148,20 @@ export default function Header({ content, categories = [], navItems = [], produc
         </nav>
 
         <div className="header-actions">
-          <button type="button" className="icon-btn" aria-label="Panier" onClick={openDrawer}>
+          <LanguageSwitcher className="header-lang" />
+          <button type="button" className="icon-btn" aria-label={t("Panier")} onClick={openDrawer}>
             <CartIcon />
             <span className="cart-badge" style={{ display: count > 0 ? "flex" : "none" }}>
               {count}
             </span>
           </button>
-          <Link href="/compte" className="icon-btn" aria-label="Compte" onClick={closeMobile}>
+          <Link href="/compte" className="icon-btn" aria-label={t("Compte")} onClick={closeMobile}>
             <UserIcon />
           </Link>
           <button
             type="button"
             className="icon-btn mobile-menu-toggle"
-            aria-label={mobileOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-label={mobileOpen ? t("Fermer le menu") : t("Ouvrir le menu")}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((v) => !v)}
           >
@@ -158,7 +171,7 @@ export default function Header({ content, categories = [], navItems = [], produc
       </div>
 
       {showBar ? (
-        <nav className="rayons-bar" aria-label="Catégories">
+        <nav className="rayons-bar" aria-label={t("Catégories")}>
           <div className="rayons-bar-inner">
             {megaGroups.length
               ? megaGroups.map((g) => (
@@ -185,7 +198,7 @@ export default function Header({ content, categories = [], navItems = [], produc
                       </Link>
                     ))}
                     <Link href={`/produits/${rayon.slug}`} className="rayons-bar-all">
-                      Toute la catégorie {rayon.name}
+                      {t("Toute la catégorie {name}", { name: rayon.name })}
                     </Link>
                   </div>
                 ) : null}
@@ -196,13 +209,13 @@ export default function Header({ content, categories = [], navItems = [], produc
       ) : null}
 
       {mobileOpen ? (
-        <nav className="mobile-nav" aria-label="Menu mobile">
-          <form className="header-search header-search--mobile" action="/produits" method="get" role="search">
+        <nav className="mobile-nav" aria-label={t("Menu mobile")}>
+          <form className="header-search header-search--mobile" action={lp("/produits")} method="get" role="search">
             <label htmlFor="mobile-q" className="sr-only">
-              Rechercher un produit
+              {t("Rechercher un produit")}
             </label>
-            <input id="mobile-q" type="search" name="q" placeholder="Rechercher un produit" />
-            <button type="submit" aria-label="Rechercher">
+            <input id="mobile-q" type="search" name="q" placeholder={t("Rechercher un produit")} />
+            <button type="submit" aria-label={t("Rechercher")}>
               <SearchIcon />
             </button>
           </form>
@@ -220,7 +233,7 @@ export default function Header({ content, categories = [], navItems = [], produc
                           {cat.name} <ChevronDownIcon />
                         </summary>
                         <Link href={`/produits/${cat.slug}`} onClick={closeMobile}>
-                          Tout voir : {cat.name}
+                          {t("Tout voir : {name}", { name: cat.name })}
                         </Link>
                         {cat.children.map((sub) => (
                           <Link key={sub.id} href={`/produits/${sub.slug}`} onClick={closeMobile}>
@@ -250,7 +263,7 @@ export default function Header({ content, categories = [], navItems = [], produc
                         {cat.name} <ChevronDownIcon />
                       </summary>
                       <Link href={`/produits/${cat.slug}`} onClick={closeMobile}>
-                        Tout voir : {cat.name}
+                        {t("Tout voir : {name}", { name: cat.name })}
                       </Link>
                       {cat.children.map((sub) => (
                         <Link key={sub.id} href={`/produits/${sub.slug}`} onClick={closeMobile}>
@@ -294,6 +307,10 @@ export default function Header({ content, categories = [], navItems = [], produc
               </Link>
             )
           )}
+          <div className="mobile-nav-link mobile-nav-lang" style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <span>{t("Langue")}</span>
+            <LanguageSwitcher />
+          </div>
         </nav>
       ) : null}
     </header>
@@ -318,6 +335,7 @@ function AnnouncementIcon({ index }) {
 /** Méga-menu d'une famille (v2, 15/12) : toutes les catégories visibles d'un coup, en colonnes de
  *  liens (pas de contenu caché au survol), et les photos des catégories à droite. */
 function MegaPanel({ group }) {
+  const t = useT();
   const features = group.cats.filter((c) => c.image?.url).slice(0, 2);
   return (
     <div className="mega2">
@@ -338,7 +356,7 @@ function MegaPanel({ group }) {
                 </ul>
               ) : null}
               <Link href={`/produits/${c.slug}`} className="mega2-all">
-                Tout voir
+                {t("Tout voir")}
               </Link>
             </div>
           ))}

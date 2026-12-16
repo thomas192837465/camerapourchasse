@@ -1,5 +1,7 @@
 import Image from "next/image";
+import Link from "@/components/LocaleLink";
 import FeatureIcon from "./FeatureIcon";
+import { t } from "@/lib/i18n/server";
 
 const isLifestyle = (img) => img?.url?.includes("/demo-photos/s/");
 
@@ -24,14 +26,14 @@ export default function ProductStory({ product, content, faq = [] }) {
     <div className="pst">
       <section className={`container pst-desc${media ? "" : " pst-desc--solo"}`}>
         <div className="pst-desc-text">
-          <h2 className="pst-h2">Description</h2>
+          <h2 className="pst-h2">{t("Description")}</h2>
           <p className="pst-lead">{c.intro || product.description}</p>
           {product.features?.length ? (
             <ul className="pst-perks">
-              {product.features.map((f) => (
+              {product.features.map((f, i) => (
                 <li key={f}>
                   <span className="pst-perk-ic">
-                    <FeatureIcon text={f} />
+                    <FeatureIcon text={product._frFeatures?.[i] || f} />
                   </span>
                   {f}
                 </li>
@@ -40,7 +42,7 @@ export default function ProductStory({ product, content, faq = [] }) {
           ) : null}
           {c.forWho ? (
             <p className="pst-forwho">
-              <strong>Pour qui ?</strong> {c.forWho}
+              <strong>{t("Pour qui ?")}</strong> {c.forWho}
             </p>
           ) : null}
         </div>
@@ -64,12 +66,12 @@ export default function ProductStory({ product, content, faq = [] }) {
       {uses.length ? (
         <section className="pst-band">
           <div className="container">
-            <h2 className="pst-h2">À quoi il sert</h2>
+            <h2 className="pst-h2">{t("À quoi il sert")}</h2>
             <div className="pst-cards" data-count={uses.length}>
-              {uses.map((u) => (
+              {uses.map((u, i) => (
                 <article key={u.title} className="pst-card">
                   <span className="pst-card-ic">
-                    <FeatureIcon text={`${u.title} ${u.text}`} />
+                    <FeatureIcon text={c._frUses?.[i] ? `${c._frUses[i].title} ${c._frUses[i].text}` : `${u.title} ${u.text}`} />
                   </span>
                   <h3>{u.title}</h3>
                   <p>{u.text}</p>
@@ -82,13 +84,13 @@ export default function ProductStory({ product, content, faq = [] }) {
 
       {tips.length ? (
         <section className="container pst-steps-wrap">
-          <h2 className="pst-h2">Nos conseils</h2>
+          <h2 className="pst-h2">{t("Nos conseils")}</h2>
           <ol className="pst-steps" data-count={tips.length}>
-            {tips.map((t, i) => (
-              <li key={t.title}>
+            {tips.map((tip, i) => (
+              <li key={tip.title}>
                 <span className="pst-step-n">{i + 1}</span>
-                <h3>{t.title}</h3>
-                <p>{t.text}</p>
+                <h3>{tip.title}</h3>
+                <p>{tip.text}</p>
               </li>
             ))}
           </ol>
@@ -97,7 +99,7 @@ export default function ProductStory({ product, content, faq = [] }) {
 
       {specs.length ? (
         <section className="container pst-specs">
-          <h2 className="pst-h2">Caractéristiques</h2>
+          <h2 className="pst-h2">{t("Caractéristiques")}</h2>
           <dl>
             {specs.map((s) => (
               <div key={s.label}>
@@ -113,11 +115,11 @@ export default function ProductStory({ product, content, faq = [] }) {
         <section className="container pst-faq2" id="faq">
           <div className="ps-faq">
             <div className="ps-faq-head">
-              <h2 className="ps-title">Questions fréquentes</h2>
-              <p>Une autre question sur ce produit, une taille ou une livraison ? Écrivez-nous, nous répondons par e-mail.</p>
-              <a href="/contact" className="hs-btn">
-                Nous contacter
-              </a>
+              <h2 className="ps-title">{t("Questions fréquentes")}</h2>
+              <p>{t("Une autre question sur ce produit, une taille ou une livraison ? Écrivez-nous, nous répondons par e-mail.")}</p>
+              <Link href="/contact" className="hs-btn">
+                {t("Nous contacter")}
+              </Link>
             </div>
             <div className="ps-faq-list">
               {questions.map((f) => (

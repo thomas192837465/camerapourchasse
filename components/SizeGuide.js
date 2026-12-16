@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { CloseIcon } from "./Icons";
+import { useT } from "@/lib/i18n/client";
 
 // Guides des tailles indicatifs (correspondances usuelles en tailles européennes). Les mesures
 // exactes peuvent varier d'un modèle à l'autre : le texte le dit au client.
+// i18n-keys
 const GUIDES = {
   haut: {
     title: "Vestes, chemises, gilets et hauts",
@@ -23,6 +25,7 @@ const GUIDES = {
       ["6XL", "152 à 160 cm", "52-54"],
     ],
   },
+  // i18n-keys
   bas: {
     title: "Pantalons et shorts",
     how: "Mesurez votre tour de taille au niveau où vous portez votre pantalon, sans serrer.",
@@ -50,6 +53,7 @@ const GUIDES = {
       ["47", "30,5 cm"], ["48", "31 cm"],
     ],
   },
+  // i18n-keys
   gants: {
     title: "Gants et mitaines",
     how: "Mesurez le tour de la main au niveau des jointures, pouce exclu, main à plat.",
@@ -73,6 +77,7 @@ const norm = (s) => String(s).toUpperCase().replace("2XL", "XXL").replace(/^XXXL
 
 // Questions du « trouver ma taille ». Vêtements : taille, poids, coupe. Chaussures : pointure
 // habituelle, chaussettes, largeur du pied. Recommandation indicative, ramenée aux tailles proposées.
+// i18n-keys
 const Q_BODY = [
   { id: "h", q: "Vous mesurez…", opts: [["< 1,65 m", -1], ["1,65 à 1,75 m", 0], ["1,75 à 1,85 m", 0], ["> 1,85 m", 1]] },
   { id: "w", q: "Vous pesez…", opts: [["< 60 kg", 1], ["60 à 75 kg", 2], ["75 à 90 kg", 3], ["90 à 105 kg", 4], ["> 105 kg", 5]] },
@@ -100,6 +105,7 @@ function recommend(type, a, sizes) {
 }
 
 export default function SizeGuide({ type, sizes = [], onClose, onPick }) {
+  const t = useT();
   const quiz = type === "chaussures" ? Q_FEET : type === "haut" || type === "bas" ? Q_BODY : null;
   const [answers, setAnswers] = useState({});
   const [showTable, setShowTable] = useState(!quiz);
@@ -119,10 +125,10 @@ export default function SizeGuide({ type, sizes = [], onClose, onPick }) {
 
   return (
     <div className="sg-overlay" onClick={onClose}>
-      <div className="sg" role="dialog" aria-label="Guide des tailles" onClick={(e) => e.stopPropagation()}>
+      <div className="sg" role="dialog" aria-label={t("Guide des tailles")} onClick={(e) => e.stopPropagation()}>
         <div className="sg-head">
-          <p>{quiz ? "Trouver ma taille" : "Guide des tailles"}</p>
-          <button type="button" onClick={onClose} aria-label="Fermer">
+          <p>{quiz ? t("Trouver ma taille") : t("Guide des tailles")}</p>
+          <button type="button" onClick={onClose} aria-label={t("Fermer")}>
             <CloseIcon />
           </button>
         </div>
@@ -131,7 +137,7 @@ export default function SizeGuide({ type, sizes = [], onClose, onPick }) {
             <div className="sgq">
               {quiz.map((q) => (
                 <div key={q.id} className="sgq-q">
-                  <p>{q.q}</p>
+                  <p>{t(q.q)}</p>
                   <div className="sgq-opts">
                     {q.opts.map(([label, v]) => (
                       <button
@@ -140,7 +146,7 @@ export default function SizeGuide({ type, sizes = [], onClose, onPick }) {
                         className={answers[q.id] === v && answers[q.id + "_l"] === label ? "is-on" : ""}
                         onClick={() => setAnswers((x) => ({ ...x, [q.id]: v, [q.id + "_l"]: label }))}
                       >
-                        {label}
+                        {t(label)}
                       </button>
                     ))}
                   </div>
@@ -149,34 +155,34 @@ export default function SizeGuide({ type, sizes = [], onClose, onPick }) {
               {rec ? (
                 <div className="sgq-res">
                   <div>
-                    <span>Nous vous conseillons</span>
-                    <strong>{rec}</strong>
+                    <span>{t("Nous vous conseillons")}</span>
+                    <strong>{t(rec)}</strong>
                   </div>
                   {onPick ? (
                     <button type="button" onClick={() => onPick(rec)}>
-                      Choisir cette taille
+                      {t("Choisir cette taille")}
                     </button>
                   ) : null}
                 </div>
               ) : (
-                <p className="sgq-hint">Répondez aux questions pour voir la taille conseillée.</p>
+                <p className="sgq-hint">{t("Répondez aux questions pour voir la taille conseillée.")}</p>
               )}
               <button type="button" className="sgq-table" onClick={() => setShowTable((v) => !v)}>
-                {showTable ? "Masquer le tableau des tailles" : "Voir le tableau des tailles"}
+                {showTable ? t("Masquer le tableau des tailles") : t("Voir le tableau des tailles")}
               </button>
             </div>
           ) : null}
           {showTable ? (
           <>
-          <h3>{g.title}</h3>
+          <h3>{t(g.title)}</h3>
           <p className="sg-how">
-            <strong>Comment mesurer :</strong> {g.how}
+            <strong>{t("Comment mesurer :")}</strong> {t(g.how)}
           </p>
           <table>
             <thead>
               <tr>
                 {g.cols.map((c) => (
-                  <th key={c}>{c}</th>
+                  <th key={c}>{t(c)}</th>
                 ))}
               </tr>
             </thead>
@@ -184,7 +190,7 @@ export default function SizeGuide({ type, sizes = [], onClose, onPick }) {
               {g.rows.map((r) => (
                 <tr key={r[0]} className={offered.has(r[0].toUpperCase()) ? "is-offered" : ""}>
                   {r.map((v, i) => (
-                    <td key={i}>{v}</td>
+                    <td key={i}>{t(v)}</td>
                   ))}
                 </tr>
               ))}
@@ -193,7 +199,7 @@ export default function SizeGuide({ type, sizes = [], onClose, onPick }) {
           </>
           ) : null}
           <p className="sg-note">
-            Correspondances indicatives : la coupe peut varier d&apos;un modèle à l&apos;autre. Entre deux tailles, prenez la plus grande. Une taille ne convient pas ? Vous avez 14 jours pour nous la retourner.
+            {t("Correspondances indicatives : la coupe peut varier d'un modèle à l'autre. Entre deux tailles, prenez la plus grande. Une taille ne convient pas ? Vous avez 14 jours pour nous la retourner.")}
           </p>
         </div>
       </div>

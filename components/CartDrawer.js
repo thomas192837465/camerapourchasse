@@ -2,19 +2,22 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { useCart } from "@/lib/cart-context";
+import { useCart, translateVariant } from "@/lib/cart-context";
+import { useT, usePrice } from "@/lib/i18n/client";
+import { rich } from "@/lib/i18n/rich";
 import { useCheckout } from "@/lib/useCheckout";
 import { getPublishedProducts } from "@/lib/products";
 import { CartIcon, CheckIcon } from "./Icons";
 import FaIcon from "./FaIcon";
 import QtyStepper from "./QtyStepper";
 import PaymentIcons from "./PaymentIcons";
-import { formatPrice } from "@/lib/format";
 import { getStoredDiscountCode } from "@/lib/discountCode";
 
-export default function CartDrawer({ content }) {
+export default function CartDrawer({ content, productNames }) {
   const { items, total, count, drawerOpen, closeDrawer, updateQty, removeItem, addItem } = useCart();
   const { goToCheckout } = useCheckout();
+  const t = useT();
+  const price = usePrice();
   const [suggestions, setSuggestions] = useState([]);
   const [bundles, setBundles] = useState({});
   const [selectedBundleVariants, setSelectedBundleVariants] = useState({});
@@ -33,7 +36,13 @@ export default function CartDrawer({ content }) {
     if (!drawerOpen) return;
     getPublishedProducts({ isBestSeller: true, excludePromo: true }).then((products) => {
       const cartIds = new Set(items.map((it) => it.productId));
-      setSuggestions(products.filter((p) => !cartIds.has(p.id)).slice(0, 6));
+      // Noms traduits fournis par la mise en page (la lecture côté navigateur renvoie le français).
+      setSuggestions(
+        products
+          .filter((p) => !cartIds.has(p.id))
+          .slice(0, 6)
+          .map((p) => (productNames?.[p.id] ? { ...p, name: productNames[p.id] } : p))
+      );
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drawerOpen]);
@@ -134,9 +143,9 @@ export default function CartDrawer({ content }) {
       <aside className={`cart-drawer ${drawerOpen ? "open" : ""}`} inert={!drawerOpen}>
         <div className="cart-drawer-header">
           <h2>
-            Mon panier{count > 0 ? <span className="cart-drawer-count">{count}</span> : null}
+            {t("Mon panier")}{count > 0 ? <span className="cart-drawer-count">{count}</span> : null}
           </h2>
-          <button type="button" className="icon-btn" onClick={closeDrawer} aria-label="Fermer">
+          <button type="button" className="icon-btn" onClick={closeDrawer} aria-label={t("Fermer")}>
             ×
           </button>
         </div>
@@ -149,12 +158,14 @@ export default function CartDrawer({ content }) {
               <FaIcon name="truck" />
               {remainingForFreeShipping > 0 ? (
                 <span>
-                  Plus que <strong>{formatPrice(remainingForFreeShipping)}</strong> pour profiter de la{" "}
-                  <strong>livraison gratuite</strong>
+                  {rich(t("Plus que <0/> pour profiter de la <1>livraison gratuite</1>"), [
+                    <strong key="a">{price(remainingForFreeShipping)}</strong>,
+                    (c) => <strong key="b">{c}</strong>,
+                  ])}
                 </span>
               ) : (
                 <span>
-                  <strong>Livraison gratuite</strong> débloquée
+                  {rich(t("<0>Livraison gratuite</0> débloquée"), [(c) => <strong key="a">{c}</strong>])}
                 </span>
               )}
             </p>
@@ -167,9 +178,9 @@ export default function CartDrawer({ content }) {
         {items.length === 0 ? (
           <div className="cart-drawer-empty">
             <CartIcon style={{ width: 40, height: 40, color: "var(--ink-faint)" }} />
-            <p>Votre panier est vide.</p>
+            <p>{t("Votre panier est vide.")}</p>
             <button type="button" className="btn btn-primary" onClick={closeDrawer}>
-              Continuer mes achats
+              {t("Continuer mes achats")}
             </button>
           </div>
         ) : (
@@ -185,13 +196,13 @@ export default function CartDrawer({ content }) {
                   </div>
                   <div className="cart-drawer-item-info">
                     <h3>{item.name}</h3>
-                    {item.variant ? <p className="form-hint">{item.variant}</p> : null}
+                    {item.variant ? <p className="form-hint">{translateVariant(item.variant, t)}</p> : null}
                     <QtyStepper value={item.qty} onChange={(v) => updateQty(item.key, v)} />
                   </div>
                   <div className="cart-drawer-item-side">
-                    <span className="price">{formatPrice((item.qty * item.price))}</span>
+                    <span className="price">{price(item.qty * item.price)}</span>
                     <button type="button" className="remove-btn" onClick={() => removeItem(item.key)}>
-                      Retirer
+                      {t("Retirer")}
                     </button>
                   </div>
                 </div>
@@ -202,10 +213,10 @@ export default function CartDrawer({ content }) {
               <div className="cart-tier-upsell">
                 <div>
                   <strong>
-                    Ajoutez-en {tierUpsell.add} de plus : -{tierUpsell.next.discountPct} % sur chaque article
+                    {t("Ajoutez-en {add} de plus : -{pct} % sur chaque article", { add: tierUpsell.add, pct: tierUpsell.next.discountPct })}
                   </strong>
                   <small>
-                    {tierUpsell.next.qty} × {formatPrice(tierUpsell.unit)} au lieu de {formatPrice(tierUpsell.item.fullPrice)}
+                    {t("{qty} × {unit} au lieu de {full}", { qty: tierUpsell.next.qty, unit: price(tierUpsell.unit), full: price(tierUpsell.item.fullPrice) })}
                   </small>
                 </div>
                 <button
@@ -213,7 +224,7 @@ export default function CartDrawer({ content }) {
                   className="btn btn-dark btn-sm"
                   onClick={() => updateQty(tierUpsell.item.key, tierUpsell.next.qty)}
                 >
-                  Passer à {tierUpsell.next.qty}
+                  {t("Passer à {qty}", { qty: tierUpsell.next.qty })}
                 </button>
               </div>
             ) : null}
@@ -230,7 +241,7 @@ export default function CartDrawer({ content }) {
                         ) : null}
                       </div>
                       <div className="cart-drawer-sd-suggestion-info">
-                        <p>Ajouter une carte SD pour votre {forItem.name} ?</p>
+                        <p>{t("Ajouter une carte SD pour votre {name} ?", { name: forItem.name })}</p>
                         {bundle.variants.length > 1 ? (
                           <select
                             value={selectedId || ""}
@@ -240,14 +251,14 @@ export default function CartDrawer({ content }) {
                           >
                             {bundle.variants.map((v) => (
                               <option key={v.id} value={v.id}>
-                                {v.label} — {formatPrice(v.price)}
+                                {v.label} — {price(v.price)}
                               </option>
                             ))}
                           </select>
                         ) : null}
                       </div>
                       <button type="button" className="btn btn-outline btn-sm" onClick={() => handleAddBundle(bundle)}>
-                        Ajouter
+                        {t("Ajouter")}
                       </button>
                     </div>
                   );
@@ -257,7 +268,7 @@ export default function CartDrawer({ content }) {
 
             {suggestions.length ? (
               <div className="cart-drawer-upsell">
-                <p>Complétez votre équipement</p>
+                <p>{t("Complétez votre équipement")}</p>
                 <div className="cart-upsell-row">
                   {suggestions.map((p) => {
                     const image = p.images?.find((img) => img.url && img.type !== "video")?.url;
@@ -267,9 +278,9 @@ export default function CartDrawer({ content }) {
                           {image ? <Image src={image} alt={p.name} fill sizes="72px" style={{ objectFit: "contain" }} /> : null}
                         </span>
                         <span className="cart-upsell-name">{p.name}</span>
-                        <span className="cart-upsell-price">{formatPrice(p.price)}</span>
+                        <span className="cart-upsell-price">{price(p.price)}</span>
                         <button type="button" className="cart-upsell-add" onClick={() => handleQuickAdd(p)}>
-                          + Ajouter
+                          {t("+ Ajouter")}
                         </button>
                       </div>
                     );
@@ -282,50 +293,48 @@ export default function CartDrawer({ content }) {
 
             <div className="cart-drawer-footer">
               <div className="summary-row">
-                <span>Sous-total ({count} article{count > 1 ? "s" : ""})</span>
-                <span>{formatPrice(fullSubtotal)}</span>
+                <span>{count > 1 ? t("Sous-total ({n} articles)", { n: count }) : t("Sous-total ({n} article)", { n: count })}</span>
+                <span>{price(fullSubtotal)}</span>
               </div>
               {packSavings > 0 ? (
                 <div className="summary-row summary-discount">
-                  <span>Remise pack</span>
-                  <span>-{formatPrice(packSavings)}</span>
+                  <span>{t("Remise pack")}</span>
+                  <span>-{price(packSavings)}</span>
                 </div>
               ) : null}
               {discountCode ? (
                 <div className="summary-row summary-discount">
-                  <span>
-                    Code <strong>{discountCode}</strong>
-                  </span>
-                  <span>{promoValue ? `-${formatPrice(promoValue)}` : "au paiement"}</span>
+                  <span>{rich(t("Code <0/>"), [<strong key="c">{discountCode}</strong>])}</span>
+                  <span>{promoValue ? `-${price(promoValue)}` : t("au paiement")}</span>
                 </div>
               ) : null}
               <div className="summary-row">
-                <span>Livraison</span>
+                <span>{t("Livraison")}</span>
                 <span>
                   {freeShippingThreshold > 0
                     ? remainingForFreeShipping > 0
-                      ? "Calculée au paiement"
-                      : "Gratuite"
-                    : "Calculée au paiement"}
+                      ? t("Calculée au paiement")
+                      : t("Gratuite")
+                    : t("Calculée au paiement")}
                 </span>
               </div>
               <div className="summary-row summary-total">
-                <span>Total{discountCode && promoValue ? " estimé" : ""}</span>
-                <span>{formatPrice(estimatedTotal)}</span>
+                <span>{discountCode && promoValue ? t("Total estimé") : t("Total")}</span>
+                <span>{price(estimatedTotal)}</span>
               </div>
               <button type="button" className="btn btn-accent btn-lg btn-block" onClick={goToCheckout}>
-                Finaliser ma commande
+                {t("Finaliser ma commande")}
               </button>
               <PaymentIcons methods={content?.paymentMethods} />
               <div className="cart-drawer-trust-row">
                 <span>
-                  <FaIcon name="lock" /> Paiement sécurisé
+                  <FaIcon name="lock" /> {t("Paiement sécurisé")}
                 </span>
                 <span>
-                  <FaIcon name="truck" /> Livraison rapide
+                  <FaIcon name="truck" /> {t("Livraison rapide")}
                 </span>
                 <span>
-                  <CheckIcon style={{ width: 13, height: 13 }} /> Satisfaction client
+                  <CheckIcon style={{ width: 13, height: 13 }} /> {t("Satisfaction client")}
                 </span>
               </div>
             </div>

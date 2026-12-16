@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import Image from "next/image";
+import { useT } from "@/lib/i18n/client";
 
 /**
  * Bannière d'accueil qui défile (15/12/2026). Diapositives : `content.homeSlides`
@@ -11,6 +12,7 @@ import Image from "next/image";
  * a demandé de réduire les animations.
  */
 export default function HomeHeroSlider({ slides }) {
+  const t = useT();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = slides.length;
@@ -18,8 +20,8 @@ export default function HomeHeroSlider({ slides }) {
   useEffect(() => {
     if (count < 2 || paused) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setTimeout(() => setIndex((i) => (i + 1) % count), 6000);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => setIndex((i) => (i + 1) % count), 6000);
+    return () => clearTimeout(timer);
   }, [index, paused, count]);
 
   const go = (i) => setIndex((i + count) % count);
@@ -30,7 +32,7 @@ export default function HomeHeroSlider({ slides }) {
         className="hero-slider"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
-        aria-roledescription="carrousel"
+        aria-roledescription={t("carrousel")}
       >
         {slides.map((s, i) => (
           <div key={i} className={`hero-slide${s.image?.url ? " hero-slide--photo" : ""}${i === index ? " is-active" : ""}`} aria-hidden={i !== index}>
@@ -42,7 +44,7 @@ export default function HomeHeroSlider({ slides }) {
               {i === 0 ? <h1 className="hero-slide-title">{s.title}</h1> : <h2 className="hero-slide-title">{s.title}</h2>}
               {s.subtitle ? <p className="hero-slide-sub">{s.subtitle}</p> : null}
               <Link href={s.href || "/produits"} className="btn btn-primary btn-lg" tabIndex={i === index ? 0 : -1}>
-                {s.button || "Découvrir"}
+                {s.button || t("Découvrir")}
               </Link>
             </div>
             {s.image?.url ? null : <div className="hero-slide-products">
@@ -56,11 +58,11 @@ export default function HomeHeroSlider({ slides }) {
         ))}
         {count > 1 ? (
           <>
-            <button type="button" className="hero-arrow hero-arrow--prev" onClick={() => go(index - 1)} aria-label="Bannière précédente">‹</button>
-            <button type="button" className="hero-arrow hero-arrow--next" onClick={() => go(index + 1)} aria-label="Bannière suivante">›</button>
+            <button type="button" className="hero-arrow hero-arrow--prev" onClick={() => go(index - 1)} aria-label={t("Bannière précédente")}>‹</button>
+            <button type="button" className="hero-arrow hero-arrow--next" onClick={() => go(index + 1)} aria-label={t("Bannière suivante")}>›</button>
             <div className="hero-dots">
               {slides.map((_, i) => (
-                <button key={i} type="button" className={i === index ? "is-active" : ""} onClick={() => go(i)} aria-label={`Bannière ${i + 1}`} />
+                <button key={i} type="button" className={i === index ? "is-active" : ""} onClick={() => go(i)} aria-label={t("Bannière {n}", { n: i + 1 })} />
               ))}
             </div>
           </>

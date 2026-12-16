@@ -1,6 +1,6 @@
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import Image from "next/image";
-import { formatPrice } from "@/lib/format";
+import { t, price } from "@/lib/i18n/server";
 import { productPath } from "@/lib/productUrl";
 
 // Bannière de Noël (affichée du 15 novembre au 31 décembre). Uniquement les offres réelles du
@@ -29,38 +29,40 @@ function Bow() {
 
 export default function HomeHoliday({ tiers = [], gifts = [] }) {
   const best = [...tiers].sort((a, b) => (Number(b.discountPct) || 0) - (Number(a.discountPct) || 0))[0];
-  const second = tiers.find((t) => Number(t.qty) === 2 && Number(t.discountPct));
+  const second = tiers.find((x) => Number(x.qty) === 2 && Number(x.discountPct));
   return (
     <section className="container">
       <div className="xm">
         <div className="xm-garland" aria-hidden="true" />
         <div className="xm-snow" aria-hidden="true" />
         <div className="xm-body">
-          <p className="xm-kicker">★ Joyeux Noël ★</p>
+          <p className="xm-kicker">★ {t("Joyeux Noël")} ★</p>
           <h2>
-            Noël sur le terrain
-            <span>des cadeaux utiles pour ceux qui aiment être dehors</span>
+            {t("Noël sur le terrain")}
+            <span>{t("des cadeaux utiles pour ceux qui aiment être dehors")}</span>
           </h2>
           <div className="xm-offers">
             {best && Number(best.discountPct) ? (
               <div>
                 <strong>-{best.discountPct} %</strong>
                 <span>
-                  pour {best.qty} articles identiques{second ? `, -${second.discountPct} % pour 2` : ""}
+                  {second
+                    ? t("pour {n} articles identiques, -{pct} % pour 2", { n: best.qty, pct: second.discountPct })
+                    : t("pour {n} articles identiques", { n: best.qty })}
                 </span>
               </div>
             ) : null}
             <div>
-              <strong>Livraison offerte</strong>
-              <span>sans minimum d&apos;achat, avec suivi</span>
+              <strong>{t("Livraison offerte")}</strong>
+              <span>{t("sans minimum d'achat, avec suivi")}</span>
             </div>
             <div>
-              <strong>14 jours</strong>
-              <span>pour échanger un cadeau qui ne va pas</span>
+              <strong>{t("14 jours")}</strong>
+              <span>{t("pour échanger un cadeau qui ne va pas")}</span>
             </div>
           </div>
           <Link href="/produits" className="xm-btn">
-            Voir les idées cadeaux
+            {t("Voir les idées cadeaux")}
           </Link>
         </div>
         {gifts.length ? (
@@ -69,10 +71,10 @@ export default function HomeHoliday({ tiers = [], gifts = [] }) {
             <Bow />
             {gifts.map((p, i) => (
               <Link key={p.id} href={productPath(p)} className={`xm-gift xm-gift--${i + 1}`}>
-                <span className="xm-tag">Idée cadeau</span>
+                <span className="xm-tag">{t("Idée cadeau")}</span>
                 <span className="xm-gift-img">{firstImage(p) ? <Image src={firstImage(p)} alt="" fill sizes="180px" style={{ objectFit: "contain" }} /> : null}</span>
                 <span className="xm-gift-name">{p.name}</span>
-                <span className="xm-gift-price">{formatPrice(p.price)}</span>
+                <span className="xm-gift-price">{price(p.price)}</span>
               </Link>
             ))}
           </div>

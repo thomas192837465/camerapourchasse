@@ -8785,3 +8785,16 @@ section.container { padding-left: 24px; padding-right: 24px; }
   .co-summary { padding: 18px 16px; }
 }
 body:has(.co) .blog-teaser { display: none; } /* pas de distraction sur la page de paiement */
+
+/* Sélecteur de langue (16/12/2026) */
+.lang-switch{position:relative;display:inline-flex}
+.lang-switch-btn{display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid currentColor;border-radius:999px;padding:5px 10px;font:600 13px/1 var(--font-heading),system-ui,sans-serif;letter-spacing:.04em;color:inherit;cursor:pointer;opacity:.9}
+.lang-switch-btn:hover{opacity:1}
+.lang-switch-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:80;min-width:170px;margin:0;padding:6px;list-style:none;background:#fff;color:#1d1f14;border:1px solid #e2dfd3;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.lang-switch-menu a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;color:#1d1f14;text-decoration:none;font-size:14px}
+.lang-switch-menu a:hover{background:#f1eee4}
+.lang-switch-menu a[aria-current="true"]{font-weight:700;background:#ece6d3}
+.lang-switch-code{display:inline-block;min-width:24px;font:700 12px/1 var(--font-heading),system-ui,sans-serif;color:#3d4a22}
+.footer .lang-switch-menu{top:auto;bottom:calc(100% + 8px)}
+.ft .lang-switch-menu a,.ft .lang-switch-menu a:hover{color:#1d1f14}
+@media (max-width:960px){.header-lang{display:none}}

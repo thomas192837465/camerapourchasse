@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { ChevronLeftIcon, ChevronRightIcon, CloseIcon } from "./Icons";
+import { useT } from "@/lib/i18n/client";
 
 // Galerie de la fiche produit : vignettes verticales à gauche, grande photo à droite sur fond
 // sable, zoom au survol (souris) et plein écran au clic. Les vidéos sont ignorées ici.
 export default function ProductGallery({ images = [], name, badges = [], colors = [] }) {
+  const t = useT();
   // Une photo par couleur : la couleur choisie passe en tête, les photos des autres couleurs sont
   // retirées de la galerie (restent les mises en situation et les détails).
   const colorImg = Object.fromEntries(colors.filter((c) => c.image).map((c) => [c.name, c.image]));
@@ -24,7 +26,7 @@ export default function ProductGallery({ images = [], name, badges = [], colors 
   const colorUrls = new Set(Object.values(colorImg));
   const base = images.filter((i) => i.url && i.type !== "video");
   const photos = colorImg[color]
-    ? [{ url: colorImg[color], alt: `${name}, coloris ${color}` }, ...base.filter((i) => !colorUrls.has(i.url))]
+    ? [{ url: colorImg[color], alt: t("{name}, coloris {color}", { name, color: t(color) }) }, ...base.filter((i) => !colorUrls.has(i.url))]
     : base;
   const [zoom, setZoom] = useState(null);
   const [full, setFull] = useState(false);
@@ -43,7 +45,7 @@ export default function ProductGallery({ images = [], name, badges = [], colors 
   return (
     <div className="pg">
       {photos.length > 1 ? (
-        <div className="pg-thumbs" role="tablist" aria-label="Photos du produit">
+        <div className="pg-thumbs" role="tablist" aria-label={t("Photos du produit")}>
           {photos.map((img, i) => (
             <button
               key={img.url + i}
@@ -51,7 +53,7 @@ export default function ProductGallery({ images = [], name, badges = [], colors 
               className={i === active ? "is-active" : ""}
               onClick={() => setActive(i)}
               onMouseEnter={() => setActive(i)}
-              aria-label={`Photo ${i + 1}`}
+              aria-label={t("Photo {n}", { n: i + 1 })}
             >
               <Image src={img.url} alt="" fill sizes="80px" style={{ objectFit: isScene(img) ? "cover" : "contain" }} className={isScene(img) ? "pg-thumb--scene" : ""} />
             </button>
@@ -66,7 +68,7 @@ export default function ProductGallery({ images = [], name, badges = [], colors 
         onClick={() => setFull(true)}
         role="button"
         tabIndex={0}
-        aria-label="Agrandir la photo"
+        aria-label={t("Agrandir la photo")}
         onKeyDown={(e) => e.key === "Enter" && setFull(true)}
       >
         {badges.length ? (
@@ -92,10 +94,10 @@ export default function ProductGallery({ images = [], name, badges = [], colors 
         />
         {photos.length > 1 ? (
           <>
-            <button type="button" className="pg-nav pg-nav--prev" onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label="Photo précédente">
+            <button type="button" className="pg-nav pg-nav--prev" onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label={t("Photo précédente")}>
               <ChevronLeftIcon />
             </button>
-            <button type="button" className="pg-nav pg-nav--next" onClick={(e) => { e.stopPropagation(); go(1); }} aria-label="Photo suivante">
+            <button type="button" className="pg-nav pg-nav--next" onClick={(e) => { e.stopPropagation(); go(1); }} aria-label={t("Photo suivante")}>
               <ChevronRightIcon />
             </button>
             <span className="pg-count">
@@ -107,7 +109,7 @@ export default function ProductGallery({ images = [], name, badges = [], colors 
 
       {full ? (
         <div className="pg-full" role="dialog" aria-label={name} onClick={() => setFull(false)}>
-          <button type="button" className="pg-full-close" aria-label="Fermer">
+          <button type="button" className="pg-full-close" aria-label={t("Fermer")}>
             <CloseIcon />
           </button>
           <div className="pg-full-img" onClick={(e) => e.stopPropagation()}>
@@ -115,10 +117,10 @@ export default function ProductGallery({ images = [], name, badges = [], colors 
           </div>
           {photos.length > 1 ? (
             <>
-              <button type="button" className="pg-nav pg-nav--prev" onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label="Photo précédente">
+              <button type="button" className="pg-nav pg-nav--prev" onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label={t("Photo précédente")}>
                 <ChevronLeftIcon />
               </button>
-              <button type="button" className="pg-nav pg-nav--next" onClick={(e) => { e.stopPropagation(); go(1); }} aria-label="Photo suivante">
+              <button type="button" className="pg-nav pg-nav--next" onClick={(e) => { e.stopPropagation(); go(1); }} aria-label={t("Photo suivante")}>
                 <ChevronRightIcon />
               </button>
             </>

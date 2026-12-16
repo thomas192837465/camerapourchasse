@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { addSubscriber } from "@/lib/subscribers";
 import { getStoredDiscountCode, storeDiscountCode } from "@/lib/discountCode";
+import { useT } from "@/lib/i18n/client";
+import { rich } from "@/lib/i18n/rich";
 
 /**
  * Encart "-5 € sur votre commande" sous le bouton d'achat (fiche produit) : le visiteur laisse son
@@ -10,6 +12,7 @@ import { getStoredDiscountCode, storeDiscountCode } from "@/lib/discountCode";
  * au paiement Shopify (voir lib/useCheckout.js). Même code que la popup de bienvenue.
  */
 export default function PromoInline({ promo }) {
+  const t = useT();
   const [email, setEmail] = useState("");
   const [state, setState] = useState("idle"); // idle | sending | done
   const [code, setCode] = useState("");
@@ -35,14 +38,14 @@ export default function PromoInline({ promo }) {
         body: JSON.stringify({ email }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Une erreur est survenue, réessayez.");
+      if (!res.ok) throw new Error(data.error || t("Une erreur est survenue, réessayez."));
       if (data.code) {
         storeDiscountCode(data.code);
         setCode(data.code);
       }
       setState("done");
     } catch (err) {
-      setError(err.message || "Une erreur est survenue, réessayez.");
+      setError(err.message || t("Une erreur est survenue, réessayez."));
       setState("idle");
     }
   }
@@ -53,11 +56,9 @@ export default function PromoInline({ promo }) {
         <span className="promo-inline-tag">{promo.amountLabel}</span>
         <p>
           {code ? (
-            <>
-              Code <strong>{code}</strong> activé : il sera appliqué automatiquement au paiement.
-            </>
+            rich(t("Code <0/> activé : il sera appliqué automatiquement au paiement."), [<strong key="c">{code}</strong>])
           ) : (
-            <>Votre code vous attend dans votre boîte mail.</>
+            t("Votre code vous attend dans votre boîte mail.")
           )}
         </p>
       </div>
@@ -75,18 +76,18 @@ export default function PromoInline({ promo }) {
       </div>
       <div className="promo-inline-row">
         <label htmlFor="promo-inline-email" className="sr-only">
-          Votre e-mail
+          {t("Votre e-mail")}
         </label>
         <input
           id="promo-inline-email"
           type="email"
           required
-          placeholder="votre@email.fr"
+          placeholder={t("votre@email.fr")}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
         <button type="submit" className="btn btn-dark btn-sm" disabled={state === "sending"}>
-          {state === "sending" ? "Envoi…" : "Obtenir"}
+          {state === "sending" ? t("Envoi…") : t("Obtenir")}
         </button>
       </div>
       {error ? <p className="promo-inline-error">{error}</p> : null}

@@ -1,10 +1,11 @@
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import Image from "next/image";
 import FaIcon from "./FaIcon";
 import TrustRating from "./TrustRating";
 import { StarIcon, CheckIcon, ChevronRightIcon } from "./Icons";
 import { cloudinaryTransform } from "@/lib/cloudinaryUrl";
-import { formatPrice, fill } from "@/lib/format";
+import { fill } from "@/lib/format";
+import { t, price } from "@/lib/i18n/server";
 
 /**
  * Sections pleine largeur sous l'achat, sur la fiche produit (structure "page de vente") :
@@ -62,7 +63,7 @@ export function ProductReviews({ product, T = {} }) {
             <div>
               <TrustRating average={rating.average} showLabel={false} size="lg" />
               <span>
-                {rating.count} avis vérifiés
+                {t("{n} avis vérifiés", { n: rating.count })}
               </span>
             </div>
           </div>
@@ -90,7 +91,7 @@ export function ProductReviews({ product, T = {} }) {
                   <img
                     className="review-avatar-img"
                     src={cloudinaryTransform(r.avatar.url, "w_100,q_auto,f_auto")}
-                    alt={`Photo de profil de ${r.name}`}
+                    alt={t("Photo de profil de {name}", { name: r.name })}
                   />
                 ) : (
                   <span className="avatar">{r.name.slice(0, 2).toUpperCase()}</span>
@@ -98,7 +99,7 @@ export function ProductReviews({ product, T = {} }) {
                 <div>
                   <strong>{r.name}</strong>
                   <span className="pd-review-verified">
-                    <CheckIcon /> Achat vérifié
+                    <CheckIcon /> {t("Achat vérifié")}
                   </span>
                 </div>
                 <TrustRating average={r.rating || 0} showLabel={false} size="sm" />
@@ -112,7 +113,7 @@ export function ProductReviews({ product, T = {} }) {
                       <img
                         className="review-photo"
                         src={cloudinaryTransform(p.url, "w_200,q_auto,f_auto")}
-                        alt={p.alt || `Photo envoyée par ${r.name} avec son avis`}
+                        alt={p.alt || t("Photo envoyée par {name} avec son avis", { name: r.name })}
                         key={pi}
                       />
                     ))}
@@ -207,7 +208,7 @@ export function ProductFinalCta({ product, T = {} }) {
           {T.finalSubline ? <p>{T.finalSubline}</p> : null}
         </div>
         <div className="pd-final-buy">
-          <span className="pd-final-price">{formatPrice(product.price)}</span>
+          <span className="pd-final-price">{price(product.price)}</span>
           <a href="#acheter" className="btn btn-accent btn-lg">
             {T.finalCta}
           </a>

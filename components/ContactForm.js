@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/lib/i18n/client";
 
 export default function ContactForm({ subjects = [], successText, fallbackEmail }) {
+  const t = useT();
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
 
@@ -19,7 +21,7 @@ export default function ContactForm({ subjects = [], successText, fallbackEmail 
         body: JSON.stringify(data),
       });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(json.error || "L'envoi a échoué.");
+      if (!res.ok) throw new Error(json.error || t("L'envoi a échoué."));
       setStatus("sent");
       form.reset();
     } catch (err) {
@@ -31,7 +33,7 @@ export default function ContactForm({ subjects = [], successText, fallbackEmail 
   if (status === "sent") {
     return (
       <div className="contact-success" role="status">
-        <strong>Message envoyé</strong>
+        <strong>{t("Message envoyé")}</strong>
         <p>{successText}</p>
       </div>
     );
@@ -41,18 +43,18 @@ export default function ContactForm({ subjects = [], successText, fallbackEmail 
     <form className="contact-form" onSubmit={handleSubmit}>
       <div className="contact-row">
         <div className="form-field">
-          <label htmlFor="c-name">Nom</label>
+          <label htmlFor="c-name">{t("Nom")}</label>
           <input id="c-name" name="name" required autoComplete="name" />
         </div>
         <div className="form-field">
-          <label htmlFor="c-email">E-mail</label>
+          <label htmlFor="c-email">{t("E-mail")}</label>
           <input id="c-email" name="email" type="email" required autoComplete="email" />
         </div>
       </div>
       <div className="contact-row">
         {subjects.length ? (
           <div className="form-field">
-            <label htmlFor="c-subject">Sujet</label>
+            <label htmlFor="c-subject">{t("Sujet")}</label>
             <select id="c-subject" name="subject" defaultValue={subjects[0]}>
               {subjects.map((s) => (
                 <option key={s} value={s}>
@@ -64,13 +66,13 @@ export default function ContactForm({ subjects = [], successText, fallbackEmail 
         ) : null}
         <div className="form-field">
           <label htmlFor="c-order">
-            N° de commande <span className="contact-optional">(facultatif)</span>
+            {t("N° de commande")} <span className="contact-optional">{t("(facultatif)")}</span>
           </label>
           <input id="c-order" name="order" />
         </div>
       </div>
       <div className="form-field">
-        <label htmlFor="c-message">Message</label>
+        <label htmlFor="c-message">{t("Message")}</label>
         <textarea id="c-message" name="message" rows={6} required minLength={5} />
       </div>
       {/* Champ piège anti-robots : invisible pour les visiteurs. */}
@@ -87,7 +89,7 @@ export default function ContactForm({ subjects = [], successText, fallbackEmail 
         </p>
       ) : null}
       <button type="submit" className="btn btn-accent btn-lg" disabled={status === "sending"}>
-        {status === "sending" ? "Envoi…" : "Envoyer mon message"}
+        {status === "sending" ? t("Envoi…") : t("Envoyer mon message")}
       </button>
     </form>
   );

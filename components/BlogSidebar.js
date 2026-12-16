@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import Image from "next/image";
 import { formatPostDate } from "@/lib/posts";
 import SearchBar from "./SearchBar";

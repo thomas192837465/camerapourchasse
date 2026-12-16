@@ -1,3 +1,5 @@
+"use client";
+
 // Logos de moyens de paiement en couleur (dessins simplifiés, inline : aucun fichier externe).
 // N'afficher que les moyens réellement proposés au paiement Shopify.
 function Visa() {

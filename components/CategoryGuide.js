@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { renderRichText } from "@/lib/richText";
+import { useT } from "@/lib/i18n/client";
 
 // Guide d'achat sous la grille d'une page catégorie, construit à partir des blocs de contenu :
 //  - les paragraphes avant le premier titre forment l'introduction (avec la photo de la catégorie) ;
@@ -41,12 +42,13 @@ function Block({ block }) {
 
 export default function CategoryGuide({ blocks, name, image }) {
   const [open, setOpen] = useState(false);
+  const t = useT();
   if (!blocks?.length) return null;
 
   const lead = [];
   const sections = [];
   let faq = null;
-  let faqTitle = "Questions fréquentes";
+  let faqTitle = t("Questions fréquentes");
 
   blocks.forEach((b, i) => {
     if (b.type === "faq") {
@@ -75,10 +77,10 @@ export default function CategoryGuide({ blocks, name, image }) {
   }
 
   return (
-    <section className="guide" aria-label={`Guide : ${name}`}>
+    <section className="guide" aria-label={t("Guide : {name}", { name })}>
       <div className={`guide-intro${image ? "" : " guide-intro--noimg"}`}>
         <div className="guide-intro-text">
-          <h2 className="guide-title">Bien choisir : {name.toLowerCase()}</h2>
+          <h2 className="guide-title">{t("Bien choisir : {name}", { name: name.toLowerCase() })}</h2>
           {lead.map((b, i) => (
             <Block key={i} block={b} />
           ))}
@@ -93,8 +95,8 @@ export default function CategoryGuide({ blocks, name, image }) {
 
       <div className="guide-body">
         {sections.length > 1 ? (
-          <nav className="guide-toc" aria-label="Dans ce guide">
-            <p className="guide-toc-title">Dans ce guide</p>
+          <nav className="guide-toc" aria-label={t("Dans ce guide")}>
+            <p className="guide-toc-title">{t("Dans ce guide")}</p>
             <ol>
               {sections.map((s) => (
                 <li key={s.id}>
@@ -131,7 +133,7 @@ export default function CategoryGuide({ blocks, name, image }) {
           {hidden ? (
             <div className="guide-more">
               <button type="button" className="btn" onClick={() => setOpen(true)}>
-                Lire la suite du guide ({sections.length - OPEN_SECTIONS} parties)
+                {t("Lire la suite du guide ({n} parties)", { n: sections.length - OPEN_SECTIONS })}
               </button>
             </div>
           ) : null}
@@ -142,7 +144,7 @@ export default function CategoryGuide({ blocks, name, image }) {
         <div className="guide-faq" id="guide-faq">
           <div className="guide-faq-head">
             <h2 className="guide-title">{faqTitle}</h2>
-            <p>Une question qui n&apos;est pas ici ? Écrivez-nous depuis la page contact, on vous répond.</p>
+            <p>{t("Une question qui n'est pas ici ? Écrivez-nous depuis la page contact, on vous répond.")}</p>
           </div>
           <div className="guide-faq-list">
             {faq.map((f, i) => (

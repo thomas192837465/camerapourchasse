@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import Image from "next/image";
 import TrustRating from "./TrustRating";
 import { CameraIcon, ChevronRightIcon } from "./Icons";

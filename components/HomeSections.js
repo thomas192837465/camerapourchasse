@@ -1,7 +1,7 @@
-import Link from "next/link";
+import Link from "@/components/LocaleLink";
 import Image from "next/image";
 import BlogCard from "./BlogCard";
-import { formatPrice } from "@/lib/format";
+import { t, price } from "@/lib/i18n/server";
 import { productPath } from "@/lib/productUrl";
 
 const firstImage = (p) => p.images?.find((i) => i.url && i.type !== "video")?.url;
@@ -11,7 +11,7 @@ export function HomeFamilies({ families }) {
   return (
     <section className="container hs-families">
       <div className="hs-head">
-        <h2 className="hs-title">Tout l&apos;équipement, rangé par usage</h2>
+        <h2 className="hs-title">{t("Tout l'équipement, rangé par usage")}</h2>
       </div>
       <div className="hs-families-grid">
         {families.map((f) => (
@@ -42,7 +42,7 @@ function MiniProduct({ p }) {
       <span className="hs-mini-img">{firstImage(p) ? <Image src={firstImage(p)} alt="" fill sizes="96px" style={{ objectFit: "contain" }} /> : null}</span>
       <span className="hs-mini-text">
         <strong>{p.name}</strong>
-        <span>{formatPrice(p.price)}</span>
+        <span>{price(p.price)}</span>
       </span>
       <span className="hs-mini-arrow" aria-hidden="true">→</span>
     </Link>
@@ -78,21 +78,20 @@ export function HomeAbout() {
     <section className="hs-about">
       <div className="container hs-about-inner">
         <div className="hs-about-media">
-          <Image src="/demo-photos/home-demarche-v2.jpg" alt="Rangers, sac à dos et veste dans le coffre avant une sortie en forêt" fill sizes="(max-width: 960px) 100vw, 45vw" style={{ objectFit: "cover" }} />
+          <Image src="/demo-photos/home-demarche-v2.jpg" alt={t("Rangers, sac à dos et veste dans le coffre avant une sortie en forêt")} fill sizes="(max-width: 960px) 100vw, 45vw" style={{ objectFit: "cover" }} />
         </div>
         <div>
-          <h2 className="hs-title">Qui sommes-nous</h2>
+          <h2 className="hs-title">{t("Qui sommes-nous")}</h2>
           <p className="hs-text">
-            WildTrail est une boutique française de surplus militaire, de chasse et d&apos;outdoor. Nous sélectionnons un matériel solide et
-            utile, nous expliquons clairement à quoi sert chaque article, et nous vous répondons depuis la France.
+            {t("WildTrail est une boutique française de surplus militaire, de chasse et d'outdoor. Nous sélectionnons un matériel solide et utile, nous expliquons clairement à quoi sert chaque article, et nous vous répondons depuis la France.")}
           </p>
           <ul className="hs-about-list">
-            <li>Livraison offerte</li>
-            <li>14 jours pour changer d&apos;avis</li>
-            <li>Service client en France</li>
+            <li>{t("Livraison offerte")}</li>
+            <li>{t("14 jours pour changer d'avis")}</li>
+            <li>{t("Service client en France")}</li>
           </ul>
           <Link href="/notre-histoire" className="hs-btn">
-            En savoir plus
+            {t("En savoir plus")}
           </Link>
         </div>
       </div>
@@ -106,10 +105,10 @@ export function HomeGuides({ posts }) {
     <section className="container hs-guides">
       <div className="hs-head hs-head--row">
         <div>
-          <h2 className="hs-title">Apprendre à bien s&apos;équiper</h2>
+          <h2 className="hs-title">{t("Apprendre à bien s'équiper")}</h2>
         </div>
         <Link href="/blog" className="hs-link">
-          Tous nos guides →
+          {t("Tous nos guides →")}
         </Link>
       </div>
       <div className="hs-guides-grid">
@@ -121,6 +120,7 @@ export function HomeGuides({ posts }) {
   );
 }
 
+// i18n-keys
 export const HOME_FAQ = [
   {
     question: "Qu'est-ce que WildTrail ?",
@@ -157,17 +157,17 @@ export function HomeFaq() {
     <section className="container hs-faq">
       <div className="ps-faq">
         <div className="ps-faq-head">
-          <h2 className="ps-title">Avant de commander</h2>
-          <p>Livraison, tailles, retours, paiement : l&apos;essentiel en quelques réponses. Une autre question ? Écrivez-nous.</p>
+          <h2 className="ps-title">{t("Avant de commander")}</h2>
+          <p>{t("Livraison, tailles, retours, paiement : l'essentiel en quelques réponses. Une autre question ? Écrivez-nous.")}</p>
           <Link href="/contact" className="hs-btn">
-            Nous contacter
+            {t("Nous contacter")}
           </Link>
         </div>
         <div className="ps-faq-list">
           {HOME_FAQ.map((f, i) => (
             <details key={f.question} className="guide-faq-item" open={i === 0}>
-              <summary>{f.question}</summary>
-              <p>{f.answer}</p>
+              <summary>{t(f.question)}</summary>
+              <p>{t(f.answer)}</p>
             </details>
           ))}
         </div>

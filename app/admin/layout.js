@@ -1,53 +1,36 @@
-"use client";
+import "../globals.css";
+import "@fortawesome/fontawesome-svg-core/styles.css";
+import { config } from "@fortawesome/fontawesome-svg-core";
+import { fontVars } from "../fonts";
+import { CartProvider } from "@/lib/cart-context";
+import AdminGate from "@/components/admin/AdminGate";
+import { getSettings } from "@/lib/settings";
+import { themeToCssVars } from "@/lib/theme";
 
-import { useEffect } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { useAuth } from "@/lib/auth";
-import { firebaseEnabled } from "@/lib/firebase";
-import AdminSidebar from "@/components/admin/AdminSidebar";
+config.autoAddCss = false;
 
-export default function AdminLayout({ children }) {
-  const { loading, user, isAdmin } = useAuth();
-  const router = useRouter();
-  const pathname = usePathname();
-  const isLoginPage = pathname === "/admin/login";
+// Mise en page racine de l'admin (depuis le passage multilingue du 16/12/2026, la vitrine a sa
+// propre racine dans app/(site)/[lang]/ pour porter la bonne langue sur <html>).
+export const metadata = {
+  title: "Admin WildTrail",
+  robots: { index: false, follow: false },
+  icons: { icon: [{ url: "/favicon.ico", sizes: "48x48" }, { url: "/icon.svg", type: "image/svg+xml" }] },
+};
 
-  useEffect(() => {
-    if (loading || isLoginPage) return;
-    if (!user || !isAdmin) router.replace("/admin/login");
-  }, [loading, user, isAdmin, isLoginPage, router]);
+export const viewport = { width: "device-width", initialScale: 1 };
 
-  if (isLoginPage) return children;
-
-  if (!firebaseEnabled) {
-    return (
-      <div className="admin-shell">
-        <div className="admin-main" style={{ gridColumn: "1 / -1", maxWidth: 720, margin: "40px auto" }}>
-          <div className="banner warning">
-            Firebase n'est pas encore configuré. Ajoutez vos variables <code>NEXT_PUBLIC_FIREBASE_*</code> dans{" "}
-            <code>.env.local</code> (voir <code>.env.local.example</code>) pour activer l'espace admin.
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="admin-shell">
-        <div className="admin-main">Chargement…</div>
-      </div>
-    );
-  }
-
-  if (!user || !isAdmin) {
-    return null;
-  }
-
+export default async function AdminRootLayout({ children }) {
+  const theme = await getSettings("themeV2");
   return (
-    <div className="admin-shell">
-      <AdminSidebar />
-      <div className="admin-main">{children}</div>
-    </div>
+    <html lang="fr">
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: themeToCssVars(theme) }} />
+      </head>
+      <body className={fontVars}>
+        <CartProvider>
+          <AdminGate>{children}</AdminGate>
+        </CartProvider>
+      </body>
+    </html>
   );
 }

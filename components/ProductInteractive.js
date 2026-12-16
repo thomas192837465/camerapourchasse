@@ -12,10 +12,14 @@ import DeliveryEstimate from "./DeliveryEstimate";
 import PromoInline from "./PromoInline";
 import { cloudinaryTransform } from "@/lib/cloudinaryUrl";
 import { videoPosterUrl } from "@/lib/cloudinary";
-import { formatPrice, fill } from "@/lib/format";
+import { fill } from "@/lib/format";
+import { useT, usePrice } from "@/lib/i18n/client";
+import Link from "@/components/LocaleLink";
 
 
 export default function ProductInteractive({ product, bundle, trustBadges = [], qtyTiers = [], promo = null, texts = {} }) {
+  const t = useT();
+  const price = usePrice();
   const T = texts;
   const images = (product.images || []).filter((img) => img.url);
   const [activeImage, setActiveImage] = useState(0);
@@ -51,7 +55,7 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
           },
           {
             id: "pack",
-            title: product.pack?.packTitle || `Pack avec ${bundle.name}`,
+            title: product.pack?.packTitle || t("Pack avec {name}", { name: bundle.name }),
             price: product.price + selectedBundleVariant.price,
             compareAtPrice:
               (product.compareAtPrice || product.price) + (selectedBundleVariant.compareAtPrice || selectedBundleVariant.price),
@@ -70,8 +74,8 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
                   >
                     {bundle.variants.map((v) => (
                       <option key={v.id} value={v.id} disabled={!v.availableForSale}>
-                        {bundle.name} — {v.label} ({formatPrice(v.price)}
-                        {v.availableForSale ? "" : ", rupture de stock"})
+                        {bundle.name} — {v.label} ({price(v.price)}
+                        {v.availableForSale ? "" : t(", rupture de stock")})
                       </option>
                     ))}
                   </select>
@@ -97,12 +101,12 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
   // La même formule est recalculée côté serveur au paiement (lib/pricing.js).
   const tiers = product.hideQtyTiers
     ? []
-    : (qtyTiers || []).filter((t) => Number(t.qty) >= 1).sort((a, b) => a.qty - b.qty);
+    : (qtyTiers || []).filter((tier) => Number(tier.qty) >= 1).sort((a, b) => a.qty - b.qty);
   const useTiers = tiers.length > 1;
   const [tierQty, setTierQty] = useState(() => (useTiers ? Number(tiers[0].qty) : 1));
   const [stepperQty, setQty] = useState(1);
   const qty = useTiers ? tierQty : stepperQty;
-  const activeTier = useTiers ? tiers.find((t) => Number(t.qty) === tierQty) : null;
+  const activeTier = useTiers ? tiers.find((tier) => Number(tier.qty) === tierQty) : null;
   const tierPct = Number(activeTier?.discountPct) || 0;
   const applyTier = (unit, pct = tierPct) => Math.round(unit * (1 - pct / 100) * 100) / 100;
   const { addItem } = useCart();
@@ -148,7 +152,7 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
         price: applyTier(hasBundle ? product.price : displayPrice),
         // Prix plein + paliers : le panier recalcule la remise si la quantité y est modifiée.
         fullPrice: hasBundle ? product.price : displayPrice,
-        tiers: useTiers ? tiers.map((t) => ({ qty: Number(t.qty), discountPct: Number(t.discountPct) || 0 })) : undefined,
+        tiers: useTiers ? tiers.map((tier) => ({ qty: Number(tier.qty), discountPct: Number(tier.discountPct) || 0 })) : undefined,
         image: images.find((img) => img.type !== "video")?.url || "",
         variant,
         source: product.source,
@@ -228,10 +232,10 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
           )}
           {images.length > 1 ? (
             <>
-              <button type="button" className="gallery-nav prev" onClick={showPrev} aria-label="Photo précédente">
+              <button type="button" className="gallery-nav prev" onClick={showPrev} aria-label={t("Photo précédente")}>
                 <ChevronLeftIcon />
               </button>
-              <button type="button" className="gallery-nav next" onClick={showNext} aria-label="Photo suivante">
+              <button type="button" className="gallery-nav next" onClick={showNext} aria-label={t("Photo suivante")}>
                 <ChevronRightIcon />
               </button>
             </>
@@ -239,14 +243,14 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
         </div>
 
         {images.length > 1 ? (
-          <div className="gallery-thumbs" role="tablist" aria-label="Photos et vidéos du produit">
+          <div className="gallery-thumbs" role="tablist" aria-label={t("Photos et vidéos du produit")}>
             {images.map((img, i) => (
               <button
                 key={i}
                 type="button"
                 className={i === activeImage ? "active" : ""}
                 onClick={() => setActiveImage(i)}
-                aria-label={img.type === "video" ? "Voir la vidéo" : `Voir la photo ${i + 1}`}
+                aria-label={img.type === "video" ? t("Voir la vidéo") : t("Voir la photo {n}", { n: i + 1 })}
               >
                 <ThumbMedia img={img} alt={product.name} />
               </button>
@@ -281,9 +285,9 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
           <>
             <p className="pd-choose-label">{T.tiersTitle}</p>
             <div className="qty-tiers" role="radiogroup" aria-label={T.tiersTitle}>
-              {tiers.map((t) => {
-                const n = Number(t.qty);
-                const pct = Number(t.discountPct) || 0;
+              {tiers.map((tier) => {
+                const n = Number(tier.qty);
+                const pct = Number(tier.discountPct) || 0;
                 const unit = applyTier(cameraUnit, pct);
                 const full = (product.compareAtPrice > cameraUnit ? product.compareAtPrice : cameraUnit) * n;
                 const selected = n === tierQty;
@@ -296,7 +300,7 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
                       checked={selected}
                       onChange={() => setTierQty(n)}
                     />
-                    {t.badge ? <span className="pack-option-badge">{t.badge}</span> : null}
+                    {tier.badge ? <span className="pack-option-badge">{tier.badge}</span> : null}
                     <span className={`pack-option-radio${selected ? " checked" : ""}`} aria-hidden="true" />
                     <span className="qty-tier-thumbs" aria-hidden="true">
                       {Array.from({ length: Math.min(n, 3) }).map((_, i) =>
@@ -312,11 +316,11 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
                         {n} {n > 1 ? T.unitPlural : T.unitSingular}
                         {pct > 0 ? <span className="qty-tier-pct">-{pct}%</span> : null}
                       </strong>
-                      <small>{n > 1 ? fill(T.perUnitText, { prix: formatPrice(unit) }) : t.label || ""}</small>
+                      <small>{n > 1 ? fill(T.perUnitText, { prix: price(unit) }) : tier.label || ""}</small>
                     </span>
                     <span className="qty-tier-price">
-                      <strong>{formatPrice(unit * n)}</strong>
-                      {full > unit * n + 0.009 ? <span className="compare">{formatPrice(full)}</span> : null}
+                      <strong>{price(unit * n)}</strong>
+                      {full > unit * n + 0.009 ? <span className="compare">{price(full)}</span> : null}
                     </span>
                   </label>
                 );
@@ -327,10 +331,10 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
 
         {showPriceBlock ? (
           <div className="pd-price">
-            <span className="pd-price-current">{formatPrice(product.price)}</span>
+            <span className="pd-price-current">{price(product.price)}</span>
             {product.compareAtPrice > product.price ? (
               <>
-                <span className="compare">{formatPrice(product.compareAtPrice)}</span>
+                <span className="compare">{price(product.compareAtPrice)}</span>
                 <span className="discount-pct">
                   -{Math.round((1 - product.price / product.compareAtPrice) * 100)}%
                 </span>
@@ -354,7 +358,7 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
               {bundledImageNode}
             </span>
             <span className="pd-addon-body">
-              <strong>{product.pack?.addonTitle || `Ajouter : ${bundle.name}`}</strong>
+              <strong>{product.pack?.addonTitle || t("Ajouter : {name}", { name: bundle.name })}</strong>
               {product.pack?.addonSubtitle ? <small>{product.pack.addonSubtitle}</small> : null}
               {bundle.variants.length > 1 ? (
                 <select
@@ -367,20 +371,20 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
                   onClick={(e) => {
                     e.stopPropagation();
                   }}
-                  aria-label="Choisir la version"
+                  aria-label={t("Choisir la version")}
                 >
                   {bundle.variants.map((v) => (
                     <option key={v.id} value={v.id} disabled={!v.availableForSale}>
-                      {v.label} — {formatPrice(v.price)}
-                      {v.availableForSale ? "" : " (rupture)"}
+                      {v.label} — {price(v.price)}
+                      {v.availableForSale ? "" : t(" (rupture)")}
                     </option>
                   ))}
                 </select>
               ) : null}
             </span>
             <span className="pd-addon-price">
-              <strong>+{formatPrice(selectedBundleVariant.price * qty)}</strong>
-              {qty > 1 ? <small>{formatPrice(selectedBundleVariant.price)} {T.addonPerUnitText}</small> : null}
+              <strong>+{price(selectedBundleVariant.price * qty)}</strong>
+              {qty > 1 ? <small>{price(selectedBundleVariant.price)} {T.addonPerUnitText}</small> : null}
             </span>
           </label>
         ) : null}
@@ -398,7 +402,7 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
         ) : !hasBundle && product.source !== "shopify" && product.variants?.length ? (
           <>
             <p className="pd-variant-label">
-              Variante : <em>{variant}</em>
+              {t("Variante :")} <em>{t(variant)}</em>
             </p>
             <div className="swatches">
               {product.variants.map((v, i) => (
@@ -406,7 +410,7 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
                   key={i}
                   className={`swatch ${variant === v.name ? "active" : ""}`}
                   style={{ background: v.colorHex }}
-                  aria-label={v.name}
+                  aria-label={t(v.name)}
                   onClick={() => setVariant(v.name)}
                 />
               ))}
@@ -429,7 +433,7 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
               <>
                 <span>{T.atcLabel}</span>
                 <span className="pd-atc-sep" aria-hidden="true" />
-                <span>{formatPrice(totalPrice)}</span>
+                <span>{price(totalPrice)}</span>
               </>
             )}
           </button>
@@ -508,7 +512,7 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
             <div className="pd-acc-body">
               <p>{T.accShippingText}</p>
               <p className="pd-acc-links">
-                <a href="/livraison">Page Livraison</a> · <a href="/cgv">CGV</a>
+                <Link href="/livraison">{t("Page Livraison")}</Link> · <Link href="/cgv">{t("CGV")}</Link>
               </p>
             </div>
           </details>
@@ -527,7 +531,7 @@ export default function ProductInteractive({ product, bundle, trustBadges = [], 
     <div className={`pd-sticky-bar${showStickyBar ? " visible" : ""}`}>
       <div className="pd-sticky-info">
         <span className="pd-sticky-name">{product.name}</span>
-        <span className="pd-sticky-price">{formatPrice(totalPrice)}</span>
+        <span className="pd-sticky-price">{price(totalPrice)}</span>
       </div>
       <button className="btn btn-accent" onClick={handleAdd}>
         {added ? T.atcAddedLabel : T.atcLabel}
