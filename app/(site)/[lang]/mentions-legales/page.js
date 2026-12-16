@@ -62,7 +62,7 @@ export default async function MentionsLegalesPage({ params }) {
           <p>
             {rich(t("Ce site est hébergé par <0/><1/>."), [
               <LegalField key="a" value={legal.hostName} placeholder="nom de l'hébergeur" />,
-              legal.hostAddress ? `, ${legal.hostAddress}` : "",
+              legal.hostAddress ? `, ${t(legal.hostAddress)}` : "",
             ])}
           </p>
         </section>
@@ -86,7 +86,7 @@ export default async function MentionsLegalesPage({ params }) {
 
         {legal.mentionsExtra ? (
           <section>
-            <p style={{ whiteSpace: "pre-wrap" }}>{legal.mentionsExtra}</p>
+            <p style={{ whiteSpace: "pre-wrap" }}>{t(legal.mentionsExtra)}</p>
           </section>
         ) : null}
       </div>

@@ -4662,6 +4662,9 @@ h1, h2, h3, h4, p {
   color: var(--green-900);
 }
 
+/* Le bandeau du blog est vert foncé : son titre reste blanc. */
+.blog-hero-band h1 { color: #fff; }
+
 .listing-title {
   font-size: clamp(2.1rem, 4vw, 3rem);
   line-height: 1;
