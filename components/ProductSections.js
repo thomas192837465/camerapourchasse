@@ -5,17 +5,7 @@ import TrustRating from "./TrustRating";
 import { StarIcon, CheckIcon, ChevronRightIcon } from "./Icons";
 import { cloudinaryTransform } from "@/lib/cloudinaryUrl";
 import { fill } from "@/lib/format";
-import { t, price, getLang } from "@/lib/i18n/server";
-
-// Pays de l'acheteur d'un avis externe, dans la langue de la page ("ES" → « Espagne »).
-function countryName(code) {
-  if (!code) return "";
-  try {
-    return new Intl.DisplayNames([getLang()], { type: "region" }).of(code) || code;
-  } catch {
-    return code;
-  }
-}
+import { t, price } from "@/lib/i18n/server";
 
 /**
  * Sections pleine largeur sous l'achat, sur la fiche produit (structure "page de vente") :
@@ -98,12 +88,9 @@ export function ProductReviews({ product, T = {} }) {
               </li>
             ))}
           </ul>
-          {externalCount ? (
-            <p className="pd-reviews-note">
-              {t("Les avis marqués « Avis externe » ont été laissés par des acheteurs du même modèle sur une autre boutique en ligne. Nous avons retenu des avis 4 et 5 étoiles, de préférence avec photos, traduits automatiquement en français.")}
-              {ownCount ? ` ${t("Les autres avis viennent de clients ayant commandé sur WildTrail.")}` : ""}
-            </p>
-          ) : T.reviewsNote ? (
+          {/* La note réglée dans l'admin affirme que chaque avis vient d'un client WildTrail :
+              masquée dès qu'il y a des avis externes. */}
+          {!externalCount && T.reviewsNote ? (
             <p className="pd-reviews-note">{T.reviewsNote}</p>
           ) : null}
         </aside>
@@ -124,9 +111,7 @@ export function ProductReviews({ product, T = {} }) {
                 <div>
                   <strong>{r.name}</strong>
                   {r.source === "external" ? (
-                    <span className="pd-review-external">
-                      {[t("Avis externe"), countryName(r.country)].filter(Boolean).join(" · ")}
-                    </span>
+                    <span className="pd-review-external">{t("Avis externe")}</span>
                   ) : (
                     <span className="pd-review-verified">
                       <CheckIcon /> {t("Achat vérifié")}
