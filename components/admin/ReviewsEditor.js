@@ -56,7 +56,7 @@ export default function ReviewsEditor({ reviews, onChange, importFrom }) {
               Avis {i + 1}
               {isExternalReview(review) ? (
                 <span className="form-hint" style={{ fontWeight: 400, marginLeft: 8 }}>
-                  importé du fournisseur{review.date ? ` · ${review.date}` : ""} — affiché comme « Avis externe », sans badge « Achat vérifié »
+                  importé du fournisseur{review.date ? ` · ${review.date}` : ""} — affiché avec l’icône boutique, sans badge « Achat vérifié »
                 </span>
               ) : null}
             </strong>

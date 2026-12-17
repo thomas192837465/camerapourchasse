@@ -1,6 +1,8 @@
 import Link from "@/components/LocaleLink";
 import Image from "next/image";
 import FaIcon from "./FaIcon";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faStore } from "@fortawesome/free-solid-svg-icons";
 import TrustRating from "./TrustRating";
 import { StarIcon, CheckIcon, ChevronRightIcon } from "./Icons";
 import { cloudinaryTransform } from "@/lib/cloudinaryUrl";
@@ -111,7 +113,9 @@ export function ProductReviews({ product, T = {} }) {
                 <div>
                   <strong>{r.name}</strong>
                   {r.source === "external" ? (
-                    <span className="pd-review-external">{t("Avis externe")}</span>
+                    <span className="pd-review-external" title={t("Avis d'un acheteur du même modèle sur une autre boutique en ligne")}>
+                      <FontAwesomeIcon icon={faStore} aria-label={t("Avis d'un acheteur du même modèle sur une autre boutique en ligne")} />
+                    </span>
                   ) : (
                     <span className="pd-review-verified">
                       <CheckIcon /> {t("Achat vérifié")}
@@ -137,6 +141,13 @@ export function ProductReviews({ product, T = {} }) {
               ) : null}
             </article>
           ))}
+          {/* Légende de l'icône boutique : indique quels avis ne viennent pas de clients WildTrail. */}
+          {externalCount ? (
+            <p className="pd-reviews-legend">
+              <FontAwesomeIcon icon={faStore} aria-hidden="true" />{" "}
+              {t("Avis d'un acheteur du même modèle sur une autre boutique en ligne")}
+            </p>
+          ) : null}
         </div>
       </div>
     </section>

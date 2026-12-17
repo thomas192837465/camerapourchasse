@@ -76,7 +76,7 @@ export default function ExternalReviewsImport({ productId, supplierLink, reviews
         Critères : 4 ou 5 étoiles, au moins 40 caractères, pas d&apos;avis qui ne parle que de la livraison ou du vendeur, pas
         de texte en double ni plus de 2 avis sur la même variante. Classement : photos, note, longueur, votes utiles, avis
         écrits en français, avis récents. Le nom affiché est le pseudonyme anonymisé de l&apos;acheteur. Sur le site, ces avis
-        portent la mention « Avis externe » (sans pays ni badge « Achat vérifié ») et ne comptent pas dans les « avis
+        portent une icône boutique expliquée par une légende sous les avis (sans pays ni badge « Achat vérifié ») et ne comptent pas dans les « avis
         clients vérifiés ».
       </p>
       {message ? (

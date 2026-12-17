@@ -6241,9 +6241,21 @@ h1, h2, h3, h4, p {
 }
 
 .pd-review-external {
-  display: inline-block;
+  display: inline-flex;
   font-size: 0.75rem;
-  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.pd-review-external svg,
+.pd-reviews-legend svg {
+  width: 12px;
+  height: 12px;
+}
+
+.pd-reviews-legend {
+  grid-column: 1 / -1;
+  margin: 4px 0 0;
+  font-size: 0.75rem;
   color: var(--ink-soft);
 }
 
