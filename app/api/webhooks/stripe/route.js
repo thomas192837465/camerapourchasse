@@ -17,7 +17,11 @@ export async function POST(request) {
   }
 
   try {
-    if (event.type === "payment_intent.succeeded") await finalizeOrder(event.data.object);
+    if (event.type === "payment_intent.succeeded") {
+      // Relu chez Stripe : lors d'un nouvel essai, l'événement ne sait pas que les e-mails sont déjà partis.
+      const intent = await stripe().paymentIntents.retrieve(event.data.object.id);
+      await finalizeOrder(intent, { emailsIfDbDown: true });
+    }
     return NextResponse.json({ received: true });
   } catch (err) {
     console.error("Webhook Stripe :", err);

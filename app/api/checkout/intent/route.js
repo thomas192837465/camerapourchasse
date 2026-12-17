@@ -5,6 +5,7 @@ import { adminDb } from "@/lib/firebaseAdmin";
 import { verifyUser } from "@/lib/adminAuth";
 import { codeAlreadyUsed } from "@/lib/promoRedemption";
 import { stripe } from "@/lib/stripeServer";
+import { checkoutToMetadata, withTimeout } from "@/lib/checkoutFallback";
 
 const FIELDS = ["firstName", "lastName", "email", "phone", "address", "city", "postalCode", "country"];
 
@@ -30,7 +31,11 @@ export async function POST(request) {
     const customer = readCustomer(body.customer);
     const quote = await quoteCart({ lines: body.lines, code: body.code });
 
-    if (quote.discount && (await codeAlreadyUsed(customer.email, quote.discount.code))) {
+    // Base saturée : on ne bloque pas un paiement pour vérifier un code de bienvenue.
+    const used = quote.discount
+      ? await withTimeout(codeAlreadyUsed(customer.email, quote.discount.code), 5000).catch(() => false)
+      : false;
+    if (used) {
       return NextResponse.json(
         { error: "Ce code a déjà été utilisé avec cette adresse e-mail. Retirez-le pour continuer.", codeUsed: true },
         { status: 400 }
@@ -46,12 +51,21 @@ export async function POST(request) {
 
     const db = adminDb();
     const orderRef = db.collection("orders").doc();
+    const checkout = {
+      customer,
+      items: quote.items.map(({ lineCents, fullPrice, ...item }) => item),
+      discount: quote.discount,
+      amountCents: quote.amountCents,
+      userId,
+      visitorId: /^[\w-]{1,100}$/.test(body.visitorId || "") ? body.visitorId : null,
+    };
     const intent = await stripe().paymentIntents.create({
       amount: quote.amountCents,
       currency: "eur",
       automatic_payment_methods: { enabled: true },
       description: `Commande WildTrail ${orderRef.id}`,
-      metadata: { orderId: orderRef.id },
+      // La commande est aussi gardée dans le paiement : elle survit à une base saturée.
+      metadata: { orderId: orderRef.id, ...checkoutToMetadata(checkout) },
       shipping: {
         name: customer.name,
         phone: customer.phone,
@@ -59,19 +73,15 @@ export async function POST(request) {
       },
     });
 
-    await db
-      .collection("checkouts")
-      .doc(orderRef.id)
-      .set({
-        customer,
-        items: quote.items.map(({ lineCents, fullPrice, ...item }) => item),
-        discount: quote.discount,
-        amountCents: quote.amountCents,
-        paymentIntentId: intent.id,
-        userId,
-        visitorId: /^[\w-]{1,100}$/.test(body.visitorId || "") ? body.visitorId : null,
-        createdAt: FieldValue.serverTimestamp(),
-      });
+    try {
+      await withTimeout(
+        db.collection("checkouts").doc(orderRef.id).set({ ...checkout, paymentIntentId: intent.id, createdAt: FieldValue.serverTimestamp() }),
+        6000
+      );
+    } catch (err) {
+      // Le paiement reste possible : la commande sera créée depuis les données du paiement Stripe.
+      console.error("Commande préparée gardée seulement dans Stripe (base indisponible) :", err.message);
+    }
 
     return NextResponse.json({ clientSecret: intent.client_secret, orderId: orderRef.id });
   } catch (err) {

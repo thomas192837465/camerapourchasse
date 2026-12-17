@@ -3,6 +3,7 @@ import { getOrderById, ORDER_STATUSES } from "@/lib/orders";
 import { CheckIcon } from "@/components/Icons";
 import { stripe, stripeEnabled } from "@/lib/stripeServer";
 import { finalizeOrder } from "@/lib/orderFinalize";
+import { orderFromIntent, withTimeout } from "@/lib/checkoutFallback";
 import PaymentDone from "@/components/PaymentDone";
 import { setLang, t, lp, price } from "@/lib/i18n/server";
 import { rich } from "@/lib/i18n/rich";
@@ -41,16 +42,17 @@ async function checkPayment(intentId, orderId) {
     return null;
   }
   if (intent.metadata?.orderId !== orderId) return null;
-  if (intent.status === "processing") return "processing";
-  if (intent.status !== "succeeded") return "failed";
+  if (intent.status === "processing") return { status: "processing", intent };
+  if (intent.status !== "succeeded") return { status: "failed", intent };
 
   // Crée la commande si le webhook Stripe ne l'a pas déjà fait.
   try {
     await finalizeOrder(intent);
   } catch (err) {
     console.error("Finalisation de la commande :", err);
+    return { status: "paid", intent, dbDown: true };
   }
-  return "paid";
+  return { status: "paid", intent };
 }
 
 function Message({ title, children, link = "/produits", linkLabel }) {
@@ -71,7 +73,8 @@ export default async function ConfirmationPage({ params, searchParams }) {
   setLang((await params).lang);
   const { orderId } = await params;
   const { payment_intent: intentId } = await searchParams;
-  const payment = await checkPayment(intentId, orderId);
+  const checked = await checkPayment(intentId, orderId);
+  const payment = checked?.status || null;
 
   if (payment === "failed") {
     return (
@@ -81,7 +84,10 @@ export default async function ConfirmationPage({ params, searchParams }) {
     );
   }
 
-  const order = await getOrderById(orderId).catch(() => null);
+  // Base saturée : la commande payée s'affiche depuis les données du paiement Stripe.
+  const order =
+    (checked?.dbDown ? null : await withTimeout(getOrderById(orderId), 8000).catch(() => null)) ||
+    (payment === "paid" ? orderFromIntent(checked.intent) : null);
 
   if (!order) {
     if (payment === "paid" || payment === "processing") {
