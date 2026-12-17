@@ -1,8 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { getAllProductsAdmin } from "@/lib/products";
+import { getAllProductsAdmin, updateProduct } from "@/lib/products";
+import { isExternalReview } from "@/lib/externalReviews";
+import { fetchExternalReviews } from "@/lib/importExternalReviews";
 import { aliexpressLinkFromId, getAllSupplierLinks, setSupplierLink } from "@/lib/productSupplier";
 
 const sameName = (s) => (s || "").trim().toLowerCase();
@@ -16,6 +18,9 @@ export default function AdminSupplierLinksPage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
+  const [bulkLog, setBulkLog] = useState([]);
+  const [bulkRunning, setBulkRunning] = useState(false);
+  const stopBulk = useRef(false);
 
   async function load() {
     const [list, stored] = await Promise.all([getAllProductsAdmin(), getAllSupplierLinks()]);
@@ -59,6 +64,41 @@ export default function AdminSupplierLinksPage() {
     setNotice(`${count} lien(s) proposé(s). Vérifiez-les puis cliquez sur « Enregistrer ».`);
   }
 
+  // Produits publiés avec un lien fournisseur enregistré et sans avis importés.
+  const reviewTargets = products.filter(
+    (p) => p.status === "published" && saved[p.id] && !(p.reviews || []).some(isExternalReview)
+  );
+
+  // Import groupé : pour chaque produit, mêmes critères que le bouton de la fiche, puis enregistrement
+  // des avis seuls (les avis de clients WildTrail déjà présents sont conservés).
+  async function importAllReviews() {
+    setBulkRunning(true);
+    stopBulk.current = false;
+    const log = (line) => setBulkLog((l) => [...l, line]);
+    setBulkLog([]);
+    let ok = 0;
+    for (const [i, p] of reviewTargets.entries()) {
+      if (stopBulk.current) {
+        log("Arrêté.");
+        break;
+      }
+      const head = `${i + 1}/${reviewTargets.length} ${p.name}`;
+      try {
+        const { reviews: next, failedPhotos } = await fetchExternalReviews({ productId: p.id, supplierLink: saved[p.id] });
+        await updateProduct(p.id, { reviews: [...(p.reviews || []).filter((r) => !isExternalReview(r)), ...next] });
+        ok++;
+        const withPhotos = next.filter((r) => r.photos.length).length;
+        log(`✓ ${head} : ${next.length} avis (${withPhotos} avec photos)${failedPhotos ? `, ${failedPhotos} photo(s) non copiée(s)` : ""}`);
+      } catch (e) {
+        log(`✗ ${head} : ${e.message}`);
+      }
+      await new Promise((r) => setTimeout(r, 1500)); // rythme lent pour AliExpress
+    }
+    log(`Terminé : ${ok} produit(s) mis à jour.`);
+    await load();
+    setBulkRunning(false);
+  }
+
   async function saveAll() {
     setSaving(true);
     setNotice("");
@@ -96,6 +136,37 @@ export default function AdminSupplierLinksPage() {
             {saving ? "Enregistrement…" : `Enregistrer (${changed.length})`}
           </button>
         </div>
+      </div>
+
+      <div className="admin-card">
+        <h2>Avis du fournisseur</h2>
+        <p className="form-hint" style={{ marginTop: 0 }}>
+          Importe les meilleurs avis (5 à 8 par produit, photos en priorité) sur les produits publiés qui ont un lien
+          fournisseur et pas encore d&apos;avis importés : {reviewTargets.length} produit(s). Les avis sont enregistrés
+          directement sur les fiches ; ils restent modifiables ensuite dans chaque fiche.
+        </p>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={importAllReviews}
+            disabled={loading || bulkRunning || saving || !reviewTargets.length}
+          >
+            {bulkRunning ? "Import en cours…" : `Importer les avis (${reviewTargets.length} produits)`}
+          </button>
+          {bulkRunning ? (
+            <button type="button" className="btn" onClick={() => (stopBulk.current = true)}>
+              Arrêter après ce produit
+            </button>
+          ) : null}
+        </div>
+        {bulkLog.length ? (
+          <ul className="bulk-review-log" style={{ margin: "12px 0 0", paddingLeft: 18, fontSize: "0.85rem" }}>
+            {bulkLog.map((line, i) => (
+              <li key={i}>{line}</li>
+            ))}
+          </ul>
+        ) : null}
       </div>
 
       {notice ? (

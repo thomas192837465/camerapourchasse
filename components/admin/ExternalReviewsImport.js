@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { auth } from "@/lib/firebase";
-import { uploadRemoteImageToCloudinary } from "@/lib/cloudinary";
-import { isExternalReview, targetCount, toProductReview } from "@/lib/externalReviews";
+import { isExternalReview, targetCount } from "@/lib/externalReviews";
+import { fetchExternalReviews } from "@/lib/importExternalReviews";
 
 // Bouton « Importer les meilleurs avis du fournisseur » de la rubrique Avis clients.
 // Remplace les avis importés précédemment (les avis de vrais clients WildTrail restent intacts).
@@ -17,38 +16,12 @@ export default function ExternalReviewsImport({ productId, supplierLink, reviews
   async function run() {
     setBusy(true);
     setIsError(false);
-    setMessage("Lecture des avis chez le fournisseur…");
     try {
-      const res = await fetch("/api/admin/external-reviews", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken: await auth?.currentUser?.getIdToken(), link: supplierLink, productId }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Import impossible.");
-      if (!data.reviews.length) throw new Error(`Aucun avis ne remplit les critères (${data.stats.read} avis lus).`);
-
-      const next = [];
-      let failedPhotos = 0;
-      for (const [i, r] of data.reviews.entries()) {
-        setMessage(`Copie des photos… avis ${i + 1} sur ${data.reviews.length}`);
-        const review = toProductReview(r);
-        const photos = [];
-        for (const p of review.photos) {
-          try {
-            const { url } = await uploadRemoteImageToCloudinary(p.url);
-            photos.push({ url, alt: "" });
-          } catch {
-            failedPhotos++; // photo abandonnée plutôt qu'affichée depuis le site du fournisseur
-          }
-        }
-        next.push({ ...review, photos });
-      }
-
+      const { reviews: next, failedPhotos, stats } = await fetchExternalReviews({ productId, supplierLink, onProgress: setMessage });
       onChange([...reviews.filter((r) => !isExternalReview(r)), ...next]);
       const withPhotos = next.filter((r) => r.photos.length).length;
       setMessage(
-        `${next.length} avis importés (${withPhotos} avec photos), choisis parmi ${data.stats.eligible} avis éligibles sur ${data.stats.read} lus.` +
+        `${next.length} avis importés (${withPhotos} avec photos), choisis parmi ${stats.eligible} avis éligibles sur ${stats.read} lus.` +
           (failedPhotos ? ` ${failedPhotos} photo(s) n'ont pas pu être copiées.` : "") +
           " Relisez-les, puis enregistrez la fiche."
       );
