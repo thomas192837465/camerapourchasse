@@ -15,7 +15,9 @@ export default function ProductDetail({ story, bundleProducts = [], product, cat
   const faq = [...(story?.faq || []), ...(product.faq || [])].filter((f) => f.question && f.answer);
   // Produits du catalogue (hors caméras Shopify) : nouvelle fiche (galerie, choix taille/couleur, guide).
   const isCatalog = Boolean(product.options);
-  const validReviews = (product.reviews || []).filter((r) => r.name && r.text);
+  // Données structurées : avis de clients WildTrail uniquement (Google interdit d'y reprendre les
+  // avis venus d'un autre site, comme ceux importés du fournisseur).
+  const validReviews = (product.reviews || []).filter((r) => r.name && r.text && r.source !== "external");
   const featuredImage = product.seo?.featuredImage?.url;
   const galleryImages = (product.images || []).filter((i) => i.url && i.type !== "video").map((i) => i.url);
   const jsonLdImages = featuredImage ? [featuredImage, ...galleryImages.filter((u) => u !== featuredImage)] : galleryImages;
@@ -49,11 +51,11 @@ export default function ProductDetail({ story, bundleProducts = [], product, cat
       availability:
         product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     },
-    aggregateRating: product.rating?.count
+    aggregateRating: validReviews.length
       ? {
           "@type": "AggregateRating",
-          ratingValue: product.rating.average,
-          reviewCount: product.rating.count,
+          ratingValue: Math.round((validReviews.reduce((s, r) => s + Number(r.rating || 0), 0) / validReviews.length) * 10) / 10,
+          reviewCount: validReviews.length,
         }
       : undefined,
     review: validReviews.length

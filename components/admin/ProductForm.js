@@ -320,7 +320,11 @@ export default function ProductForm({ initialProduct, categories, generalSetting
 
       <div className="admin-card">
         <h2>Avis clients</h2>
-        <ReviewsEditor reviews={product.reviews} onChange={(reviews) => set("reviews", reviews)} />
+        <ReviewsEditor
+          reviews={product.reviews}
+          onChange={(reviews) => set("reviews", reviews)}
+          importFrom={{ productId: product.id, supplierLink: product.supplierLink }}
+        />
       </div>
 
       <div className="admin-card">

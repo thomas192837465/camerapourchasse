@@ -6240,6 +6240,13 @@ h1, h2, h3, h4, p {
   color: var(--accent-ink);
 }
 
+.pd-review-external {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
 .pd-review-verified .icon {
   width: 12px;
   height: 12px;

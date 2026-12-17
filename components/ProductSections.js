@@ -5,7 +5,17 @@ import TrustRating from "./TrustRating";
 import { StarIcon, CheckIcon, ChevronRightIcon } from "./Icons";
 import { cloudinaryTransform } from "@/lib/cloudinaryUrl";
 import { fill } from "@/lib/format";
-import { t, price } from "@/lib/i18n/server";
+import { t, price, getLang } from "@/lib/i18n/server";
+
+// Pays de l'acheteur d'un avis externe, dans la langue de la page ("ES" → « Espagne »).
+function countryName(code) {
+  if (!code) return "";
+  try {
+    return new Intl.DisplayNames([getLang()], { type: "region" }).of(code) || code;
+  } catch {
+    return code;
+  }
+}
 
 /**
  * Sections pleine largeur sous l'achat, sur la fiche produit (structure "page de vente") :
@@ -47,6 +57,10 @@ export function ProductReviews({ product, T = {} }) {
   const reviews = (product.reviews || []).filter((r) => r.name && r.text);
   if (!reviews.length) return null;
   const rating = product.rating || { average: 0, count: 0 };
+  // Avis importés de la page du même modèle chez le fournisseur : signalés comme tels, jamais
+  // présentés comme des avis de clients WildTrail (titre, décompte, note et badge adaptés).
+  const externalCount = reviews.filter((r) => r.source === "external").length;
+  const ownCount = reviews.length - externalCount;
   const dist = [5, 4, 3, 2, 1].map((n) => ({
     n,
     count: reviews.filter((r) => Math.round(r.rating || 0) === n).length,
@@ -57,13 +71,17 @@ export function ProductReviews({ product, T = {} }) {
       <div className="container pd-reviews-inner">
         <aside className="pd-reviews-summary">
           {T.reviewsEyebrow ? <p className="eyebrow">{T.reviewsEyebrow}</p> : null}
-          <h2 className="pd-section-title">{T.reviewsTitle}</h2>
+          <h2 className="pd-section-title">{externalCount ? t("Avis sur ce produit") : T.reviewsTitle}</h2>
           <div className="pd-reviews-score">
             <strong>{rating.average.toFixed(1).replace(".", ",")}</strong>
             <div>
               <TrustRating average={rating.average} showLabel={false} size="lg" />
               <span>
-                {t("{n} avis vérifiés", { n: rating.count })}
+                {!externalCount
+                  ? t("{n} avis vérifiés", { n: rating.count })
+                  : ownCount
+                    ? t("{n} avis, dont {v} de clients vérifiés", { n: rating.count, v: ownCount })
+                    : t("{n} avis", { n: rating.count })}
               </span>
             </div>
           </div>
@@ -80,7 +98,14 @@ export function ProductReviews({ product, T = {} }) {
               </li>
             ))}
           </ul>
-          {T.reviewsNote ? <p className="pd-reviews-note">{T.reviewsNote}</p> : null}
+          {externalCount ? (
+            <p className="pd-reviews-note">
+              {t("Les avis marqués « Avis externe » ont été laissés par des acheteurs du même modèle sur une autre boutique en ligne. Nous avons retenu des avis 4 et 5 étoiles, de préférence avec photos, traduits automatiquement en français.")}
+              {ownCount ? ` ${t("Les autres avis viennent de clients ayant commandé sur WildTrail.")}` : ""}
+            </p>
+          ) : T.reviewsNote ? (
+            <p className="pd-reviews-note">{T.reviewsNote}</p>
+          ) : null}
         </aside>
 
         <div className="pd-reviews-list">
@@ -94,13 +119,19 @@ export function ProductReviews({ product, T = {} }) {
                     alt={t("Photo de profil de {name}", { name: r.name })}
                   />
                 ) : (
-                  <span className="avatar">{r.name.slice(0, 2).toUpperCase()}</span>
+                  <span className="avatar">{(r.name.replace(/[^\p{L}]/gu, "") || r.name).slice(0, 2).toUpperCase()}</span>
                 )}
                 <div>
                   <strong>{r.name}</strong>
-                  <span className="pd-review-verified">
-                    <CheckIcon /> {t("Achat vérifié")}
-                  </span>
+                  {r.source === "external" ? (
+                    <span className="pd-review-external">
+                      {[t("Avis externe"), countryName(r.country)].filter(Boolean).join(" · ")}
+                    </span>
+                  ) : (
+                    <span className="pd-review-verified">
+                      <CheckIcon /> {t("Achat vérifié")}
+                    </span>
+                  )}
                 </div>
                 <TrustRating average={r.rating || 0} showLabel={false} size="sm" />
               </header>

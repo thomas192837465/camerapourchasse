@@ -3,6 +3,8 @@
 import { TrashIcon, StarIcon } from "@/components/Icons";
 import SingleImageField from "./SingleImageField";
 import ReviewPhotosField from "./ReviewPhotosField";
+import ExternalReviewsImport from "./ExternalReviewsImport";
+import { isExternalReview } from "@/lib/externalReviews";
 
 function StarPicker({ value, onChange }) {
   return (
@@ -24,7 +26,8 @@ function StarPicker({ value, onChange }) {
   );
 }
 
-export default function ReviewsEditor({ reviews, onChange }) {
+// importFrom (fiches du catalogue) : { productId, supplierLink } pour importer les avis du fournisseur.
+export default function ReviewsEditor({ reviews, onChange, importFrom }) {
   function update(index, patch) {
     onChange(reviews.map((r, i) => (i === index ? { ...r, ...patch } : r)));
   }
@@ -45,10 +48,18 @@ export default function ReviewsEditor({ reviews, onChange }) {
       <p className="form-hint" style={{ marginBottom: 10 }}>
         La note moyenne affichée sur la fiche produit est calculée automatiquement à partir de ces avis.
       </p>
+      {importFrom ? <ExternalReviewsImport {...importFrom} reviews={reviews} onChange={onChange} /> : null}
       {reviews.map((review, i) => (
         <div className="admin-card" style={{ background: "var(--bg)", marginBottom: 14 }} key={review.id || i}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-            <strong style={{ fontSize: "0.85rem" }}>Avis {i + 1}</strong>
+            <strong style={{ fontSize: "0.85rem" }}>
+              Avis {i + 1}
+              {isExternalReview(review) ? (
+                <span className="form-hint" style={{ fontWeight: 400, marginLeft: 8 }}>
+                  importé du fournisseur{review.country ? ` · ${review.country}` : ""}{review.date ? ` · ${review.date}` : ""} — affiché comme « Avis externe », sans badge « Achat vérifié »
+                </span>
+              ) : null}
+            </strong>
             <button type="button" className="icon-btn" onClick={() => remove(i)} aria-label="Supprimer">
               <TrashIcon />
             </button>

@@ -75,8 +75,9 @@ export default async function HomePage({ params }) {
   // produit (rien d'inventé — si aucun avis, la ligne n'est pas affichée).
   const reviewTotals = allProducts.reduce(
     (acc, p) => {
-      const c = p.rating?.count || 0;
-      return { count: acc.count + c, sum: acc.sum + c * (p.rating?.average || 0) };
+      // « avis clients vérifiés » : avis de clients WildTrail seulement, hors avis importés du fournisseur.
+      const c = p.rating?.verifiedCount ?? p.rating?.count ?? 0;
+      return { count: acc.count + c, sum: acc.sum + c * (p.rating?.verifiedAverage ?? p.rating?.average ?? 0) };
     },
     { count: 0, sum: 0 }
   );
