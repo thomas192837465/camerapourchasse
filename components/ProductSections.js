@@ -8,6 +8,8 @@ import { StarIcon, CheckIcon, ChevronRightIcon } from "./Icons";
 import { cloudinaryTransform } from "@/lib/cloudinaryUrl";
 import { fill } from "@/lib/format";
 import { t, price, getLang } from "@/lib/i18n/server";
+// Traductions danoises des avis importés, faites à la main (AliExpress ne traduit pas en danois).
+import reviewsDa from "@/lib/review-translations-da.json";
 
 /**
  * Sections pleine largeur sous l'achat, sur la fiche produit (structure "page de vente") :
@@ -59,7 +61,8 @@ export function ProductReviews({ product, T = {} }) {
   const legendCustom = (T.reviewsExternalLegend || "").trim();
   // Avis importés : texte dans la langue de la page quand AliExpress le fournit, sinon le français.
   const lang = getLang();
-  const reviewText = (r) => (lang !== "fr" && r.textI18n?.[lang]) || r.text;
+  const reviewText = (r) =>
+    (lang === "da" && reviewsDa[r.id]) || (lang !== "fr" && r.textI18n?.[lang]) || r.text;
   const legend = legendCustom && legendCustom !== legendDefault ? legendCustom : t(legendDefault);
   const dist = [5, 4, 3, 2, 1].map((n) => ({
     n,
