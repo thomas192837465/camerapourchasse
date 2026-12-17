@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { getAllProductsAdmin, updateProduct } from "@/lib/products";
 import { isExternalReview } from "@/lib/externalReviews";
-import { fetchExternalReviews } from "@/lib/importExternalReviews";
+import { fetchExternalReviews, fetchReviewTranslations } from "@/lib/importExternalReviews";
 import { aliexpressLinkFromId, getAllSupplierLinks, setSupplierLink } from "@/lib/productSupplier";
 
 const sameName = (s) => (s || "").trim().toLowerCase();
@@ -99,6 +99,45 @@ export default function AdminSupplierLinksPage() {
     setBulkRunning(false);
   }
 
+  // Avis importés avant l'ajout des traductions : textes à récupérer dans les autres langues.
+  const untranslated = (p) => (p.reviews || []).filter((r) => isExternalReview(r) && !r.textI18n?.en);
+  const translateTargets = products.filter((p) => saved[p.id] && untranslated(p).length);
+
+  async function translateAllReviews() {
+    setBulkRunning(true);
+    stopBulk.current = false;
+    const log = (line) => setBulkLog((l) => [...l, line]);
+    setBulkLog([]);
+    let ok = 0;
+    for (const [i, p] of translateTargets.entries()) {
+      if (stopBulk.current) {
+        log("Arrêté.");
+        break;
+      }
+      const head = `${i + 1}/${translateTargets.length} ${p.name}`;
+      try {
+        const ids = untranslated(p).map((r) => String(r.id).replace(/^ext-/, ""));
+        const tr = await fetchReviewTranslations({ supplierLink: saved[p.id], ids });
+        let found = 0;
+        const reviews = (p.reviews || []).map((r) => {
+          const t = isExternalReview(r) ? tr[String(r.id).replace(/^ext-/, "")] : null;
+          if (!t?.en) return r;
+          found++;
+          return { ...r, textI18n: t };
+        });
+        if (found) await updateProduct(p.id, { reviews });
+        ok += found ? 1 : 0;
+        log(`${found ? "✓" : "✗"} ${head} : ${found}/${ids.length} avis traduits`);
+      } catch (e) {
+        log(`✗ ${head} : ${e.message}`);
+      }
+      await new Promise((r) => setTimeout(r, 1500));
+    }
+    log(`Terminé : ${ok} produit(s) traduits.`);
+    await load();
+    setBulkRunning(false);
+  }
+
   async function saveAll() {
     setSaving(true);
     setNotice("");
@@ -153,6 +192,14 @@ export default function AdminSupplierLinksPage() {
             disabled={loading || bulkRunning || saving || !reviewTargets.length}
           >
             {bulkRunning ? "Import en cours…" : `Importer les avis (${reviewTargets.length} produits)`}
+          </button>
+          <button
+            type="button"
+            className="btn btn-secondary"
+            onClick={translateAllReviews}
+            disabled={loading || bulkRunning || saving || !translateTargets.length}
+          >
+            {`Traduire les avis déjà importés (${translateTargets.length} produits)`}
           </button>
           {bulkRunning ? (
             <button type="button" className="btn" onClick={() => (stopBulk.current = true)}>

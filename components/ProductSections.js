@@ -7,7 +7,7 @@ import TrustRating from "./TrustRating";
 import { StarIcon, CheckIcon, ChevronRightIcon } from "./Icons";
 import { cloudinaryTransform } from "@/lib/cloudinaryUrl";
 import { fill } from "@/lib/format";
-import { t, price } from "@/lib/i18n/server";
+import { t, price, getLang } from "@/lib/i18n/server";
 
 /**
  * Sections pleine largeur sous l'achat, sur la fiche produit (structure "page de vente") :
@@ -57,6 +57,9 @@ export function ProductReviews({ product, T = {} }) {
   // chaque langue ; un texte personnalisé s'affiche tel quel. Jamais vide : l'icône doit rester expliquée.
   const legendDefault = "Avis d'un acheteur du même modèle sur une autre boutique en ligne";
   const legendCustom = (T.reviewsExternalLegend || "").trim();
+  // Avis importés : texte dans la langue de la page quand AliExpress le fournit, sinon le français.
+  const lang = getLang();
+  const reviewText = (r) => (lang !== "fr" && r.textI18n?.[lang]) || r.text;
   const legend = legendCustom && legendCustom !== legendDefault ? legendCustom : t(legendDefault);
   const dist = [5, 4, 3, 2, 1].map((n) => ({
     n,
@@ -129,7 +132,7 @@ export function ProductReviews({ product, T = {} }) {
                 </div>
                 <TrustRating average={r.rating || 0} showLabel={false} size="sm" />
               </header>
-              <p>{r.text}</p>
+              <p>{reviewText(r)}</p>
               {r.photos?.filter((p) => p.url).length ? (
                 <div className="review-photos">
                   {r.photos
