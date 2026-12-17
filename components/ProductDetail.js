@@ -137,7 +137,11 @@ export default function ProductDetail({ story, bundleProducts = [], product, cat
       </main>
 
       {isCatalog ? (
-        <ProductStory product={product} content={story} faq={product.faq || []} />
+        <>
+          <ProductStory product={product} content={story} faq={product.faq || []} />
+          {/* Avis clients (et avis externes importés du fournisseur), cible du lien « avis » de l'achat. */}
+          <ProductReviews product={product} T={texts} />
+        </>
       ) : (
         <>
           <ProductKeyStats product={product} T={texts} />
