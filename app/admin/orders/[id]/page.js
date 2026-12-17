@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { getOrderById, updateOrder, deleteOrder, ORDER_STATUSES } from "@/lib/orders";
 import { getProductById } from "@/lib/products";
+import { getSupplierLink } from "@/lib/productSupplier";
 import { auth } from "@/lib/firebase";
 import { TRACKING_STAGES } from "@/lib/trackingStages";
 
@@ -65,7 +66,7 @@ export default function AdminOrderDetailPage() {
           (o.items || []).map((it) =>
             it.productId
               ? getProductById(it.productId)
-                  .then((p) => [it.productId, p?.supplierLink || ""])
+                  .then(async (p) => [it.productId, await getSupplierLink(it.productId, p?.supplierLink).catch(() => p?.supplierLink || "")])
                   .catch(() => [it.productId, ""])
               : Promise.resolve([it.productId, ""])
           )

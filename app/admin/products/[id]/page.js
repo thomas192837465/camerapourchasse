@@ -6,6 +6,7 @@ import ProductForm from "@/components/admin/ProductForm";
 import { getProductById, updateProduct, deleteProduct } from "@/lib/products";
 import { getCategories } from "@/lib/categories";
 import { getSettings } from "@/lib/settings";
+import { getSupplierLink } from "@/lib/productSupplier";
 
 export default function EditProductPage() {
   const { id } = useParams();
@@ -16,7 +17,8 @@ export default function EditProductPage() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    Promise.all([getProductById(id), getCategories(), getSettings("general")]).then(([p, c, g]) => {
+    Promise.all([getProductById(id), getCategories(), getSettings("general")]).then(async ([p, c, g]) => {
+      if (p) p = { ...p, supplierLink: await getSupplierLink(id, p.supplierLink).catch(() => p.supplierLink || "") };
       setProduct(p);
       setCategories(c);
       setGeneral(g);

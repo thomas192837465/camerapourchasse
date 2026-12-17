@@ -13,6 +13,12 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Liens fournisseurs des produits (ex : AliExpress) : admin uniquement. Séparés de "products"
+    // parce qu'un produit publié est lisible par tout le monde.
+    match /productSupplier/{productId} {
+      allow read, write: if isAdmin();
+    }
+
     // Catégories : lecture publique, écriture admin.
     match /categories/{categoryId} {
       allow read: if true;

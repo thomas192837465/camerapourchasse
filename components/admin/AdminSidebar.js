@@ -11,6 +11,7 @@ const LINKS = [
     group: "Catalogue",
     items: [
       { href: "/admin/products", label: "Produits" },
+      { href: "/admin/products/fournisseurs", label: "Liens fournisseurs" },
       { href: "/admin/shopify-products", label: "Fiches produits" },
       { href: "/admin/categories", label: "Catégories" },
       { href: "/admin/blog", label: "Blog" },
