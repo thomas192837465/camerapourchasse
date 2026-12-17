@@ -56,6 +56,7 @@ const PDP_TEXT_GROUPS = [
       ["reviewsEyebrow", "Avis — surtitre"],
       ["reviewsTitle", "Avis — titre"],
       ["reviewsNote", "Avis — note sous la répartition", true],
+      ["reviewsExternalLegend", "Avis — légende de l'icône boutique (avis importés du fournisseur)", true],
       ["promiseEyebrow", "Engagements — surtitre"],
       ["promiseTitle", "Engagements — titre"],
       ["promiseLinkText", "Engagements — texte du lien"],

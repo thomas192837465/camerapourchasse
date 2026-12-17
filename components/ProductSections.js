@@ -53,6 +53,11 @@ export function ProductReviews({ product, T = {} }) {
   // présentés comme des avis de clients WildTrail (titre, décompte, note et badge adaptés).
   const externalCount = reviews.filter((r) => r.source === "external").length;
   const ownCount = reviews.length - externalCount;
+  // Légende de l'icône boutique, modifiable dans Réglages > Contenu. Texte par défaut traduit dans
+  // chaque langue ; un texte personnalisé s'affiche tel quel. Jamais vide : l'icône doit rester expliquée.
+  const legendDefault = "Avis d'un acheteur du même modèle sur une autre boutique en ligne";
+  const legendCustom = (T.reviewsExternalLegend || "").trim();
+  const legend = legendCustom && legendCustom !== legendDefault ? legendCustom : t(legendDefault);
   const dist = [5, 4, 3, 2, 1].map((n) => ({
     n,
     count: reviews.filter((r) => Math.round(r.rating || 0) === n).length,
@@ -113,8 +118,8 @@ export function ProductReviews({ product, T = {} }) {
                 <div>
                   <strong>{r.name}</strong>
                   {r.source === "external" ? (
-                    <span className="pd-review-external" title={t("Avis d'un acheteur du même modèle sur une autre boutique en ligne")}>
-                      <FontAwesomeIcon icon={faStore} aria-label={t("Avis d'un acheteur du même modèle sur une autre boutique en ligne")} />
+                    <span className="pd-review-external" title={legend}>
+                      <FontAwesomeIcon icon={faStore} aria-label={legend} />
                     </span>
                   ) : (
                     <span className="pd-review-verified">
@@ -145,7 +150,7 @@ export function ProductReviews({ product, T = {} }) {
           {externalCount ? (
             <p className="pd-reviews-legend">
               <FontAwesomeIcon icon={faStore} aria-hidden="true" />{" "}
-              {t("Avis d'un acheteur du même modèle sur une autre boutique en ligne")}
+              {legend}
             </p>
           ) : null}
         </div>
