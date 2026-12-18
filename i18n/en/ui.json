@@ -563,5 +563,6 @@
  "Historique du colis": "Parcel history",
  "Le détail du transporteur est momentanément indisponible. Réessayez dans quelques minutes.": "Carrier details are temporarily unavailable. Please try again in a few minutes.",
  "Votre colis vient d'être expédié. Les premières informations de suivi peuvent mettre quelques jours à apparaître.": "Your parcel has just been shipped. The first tracking updates may take a few days to appear.",
- "Informations mises à jour toutes les 10 minutes environ.": "Information updated about every 10 minutes."
+ "Informations mises à jour toutes les 10 minutes environ.": "Information updated about every 10 minutes.",
+ "colis {n} sur {total}": "parcel {n} of {total}"
 }

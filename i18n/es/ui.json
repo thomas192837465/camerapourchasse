@@ -563,5 +563,6 @@
  "Historique du colis": "Historial del paquete",
  "Le détail du transporteur est momentanément indisponible. Réessayez dans quelques minutes.": "Los datos del transportista no están disponibles en este momento. Inténtalo de nuevo en unos minutos.",
  "Votre colis vient d'être expédié. Les premières informations de suivi peuvent mettre quelques jours à apparaître.": "Tu paquete acaba de enviarse. La primera información de seguimiento puede tardar unos días en aparecer.",
- "Informations mises à jour toutes les 10 minutes environ.": "Información actualizada aproximadamente cada 10 minutos."
+ "Informations mises à jour toutes les 10 minutes environ.": "Información actualizada aproximadamente cada 10 minutos.",
+ "colis {n} sur {total}": "paquete {n} de {total}"
 }

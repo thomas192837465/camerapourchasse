@@ -43,6 +43,12 @@ function CopyButton({ text, label = "Copier" }) {
   );
 }
 
+// Colis enregistrés (ou l'ancien numéro unique), en lignes modifiables.
+function parcelsOf(shipping = {}) {
+  if (shipping?.parcels?.length) return shipping.parcels.map((p) => ({ ...p, items: p.items || [] }));
+  return [{ trackingNumber: shipping?.trackingNumber || "", publicNumber: shipping?.publicNumber || "", items: [] }];
+}
+
 export default function AdminOrderDetailPage() {
   const { id } = useParams();
   const router = useRouter();
@@ -55,12 +61,15 @@ export default function AdminOrderDetailPage() {
   const [supplierLinks, setSupplierLinks] = useState({});
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState(null);
+  const [parcels, setParcels] = useState([{ trackingNumber: "", items: [] }]);
+  const setParcel = (i, patch) => setParcels((list) => list.map((p, k) => (k === i ? { ...p, ...patch } : p)));
 
   useEffect(() => {
     getOrderById(id).then((o) => {
       setOrder(o);
       if (o) {
         setShipping(o.shipping || { carrier: "", trackingNumber: "", trackingUrl: "" });
+        setParcels(parcelsOf(o.shipping));
         setStatus(o.status || "nouvelle");
         Promise.all(
           (o.items || []).map((it) =>
@@ -78,7 +87,7 @@ export default function AdminOrderDetailPage() {
   async function handleSave() {
     setSaving(true);
     try {
-      await updateOrder(id, { status, shipping });
+      await updateOrder(id, { status });
       setSaved(true);
       setTimeout(() => setSaved(false), 2000);
     } finally {
@@ -101,6 +110,7 @@ export default function AdminOrderDetailPage() {
       const fresh = await getOrderById(id);
       setOrder(fresh);
       setShipping(fresh.shipping);
+      setParcels(parcelsOf(fresh.shipping));
       setStatus(fresh.status);
       setNotice({ message: data.message });
     } catch (err) {
@@ -108,6 +118,11 @@ export default function AdminOrderDetailPage() {
     } finally {
       setSending(false);
     }
+  }
+
+  function saveParcels(notify) {
+    if (notify && !window.confirm("Envoyer au client l'e-mail d'expédition avec ses numéros de suivi ?")) return;
+    callTracking({ carrier: shipping.carrier, parcels, notify });
   }
 
   function sendStage(stage) {
@@ -249,39 +264,76 @@ export default function AdminOrderDetailPage() {
             <label>Transporteur</label>
             <input value={shipping.carrier} onChange={(e) => setShipping({ ...shipping, carrier: e.target.value })} />
           </div>
-          <div className="form-field">
-            <label>Numéro de suivi AliExpress</label>
-            <input
-              value={shipping.trackingNumber}
-              onChange={(e) => setShipping({ ...shipping, trackingNumber: e.target.value })}
-            />
-          </div>
-          <div className="form-field">
-            <label>Numéro WildTrail donné au client</label>
-            {shipping.publicNumber ? (
-              <p style={{ margin: "8px 0 0" }}>
-                <strong>{shipping.publicNumber}</strong> ·{" "}
-                <a href={`/suivi?numero=${shipping.publicNumber}`} target="_blank" rel="noopener noreferrer">
-                  voir la page de suivi
-                </a>
-              </p>
-            ) : (
-              <p className="form-hint" style={{ margin: "8px 0 0" }}>
-                Créé au premier « Enregistrer le suivi et prévenir le client ». Le client ne voit jamais le numéro AliExpress.
-              </p>
-            )}
-          </div>
+        </div>
+        <div className="form-field" style={{ marginBottom: 14 }}>
+          <label>Colis (un numéro de suivi AliExpress par colis)</label>
+          <p className="form-hint" style={{ margin: "0 0 10px" }}>
+            Chaque colis reçoit un numéro WildTrail envoyé au client ; il ne voit jamais le numéro AliExpress. Coche les
+            articles de chaque colis (aucun coché = toute la commande).
+          </p>
+          {parcels.map((p, i) => (
+            <div key={i} style={{ border: "1px solid var(--border)", borderRadius: 8, padding: 12, marginBottom: 10 }}>
+              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                <strong>Colis {i + 1}</strong>
+                <input
+                  style={{ flex: 1, minWidth: 220 }}
+                  placeholder="Numéro de suivi AliExpress"
+                  value={p.trackingNumber}
+                  onChange={(e) => setParcel(i, { trackingNumber: e.target.value })}
+                />
+                {parcels.length > 1 ? (
+                  <button type="button" className="btn btn-outline btn-sm" onClick={() => setParcels(parcels.filter((_, k) => k !== i))}>
+                    Retirer
+                  </button>
+                ) : null}
+              </div>
+              {order.items?.length > 1 ? (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 16px", marginTop: 8, fontSize: "0.85rem" }}>
+                  {order.items.map((it, k) => (
+                    <label key={k} style={{ display: "flex", gap: 6, alignItems: "center", fontWeight: 400 }}>
+                      <input
+                        type="checkbox"
+                        checked={(p.items || []).includes(k)}
+                        onChange={(e) =>
+                          setParcel(i, { items: e.target.checked ? [...(p.items || []), k] : (p.items || []).filter((x) => x !== k) })
+                        }
+                      />
+                      {it.qty || it.quantity || 1} × {it.name}
+                    </label>
+                  ))}
+                </div>
+              ) : null}
+              {p.publicNumber ? (
+                <p style={{ margin: "8px 0 0", fontSize: "0.85rem" }}>
+                  Numéro client : <strong>{p.publicNumber}</strong> ·{" "}
+                  <a href={`/suivi?numero=${p.publicNumber}`} target="_blank" rel="noopener noreferrer">
+                    voir la page de suivi
+                  </a>
+                </p>
+              ) : null}
+            </div>
+          ))}
+          <button type="button" className="btn btn-outline btn-sm" onClick={() => setParcels([...parcels, { trackingNumber: "", items: [] }])}>
+            + Ajouter un colis
+          </button>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
           <button
             className="btn btn-primary"
-            onClick={() => callTracking(shipping)}
-            disabled={sending || !shipping.trackingNumber?.trim()}
+            onClick={() => saveParcels(true)}
+            disabled={sending || !parcels.some((p) => p.trackingNumber.trim())}
           >
             {sending ? "Envoi…" : "Enregistrer le suivi et prévenir le client"}
           </button>
+          <button
+            className="btn btn-outline"
+            onClick={() => saveParcels(false)}
+            disabled={sending || !parcels.some((p) => p.trackingNumber.trim())}
+          >
+            Enregistrer le suivi sans e-mail
+          </button>
           <button className="btn btn-outline" onClick={handleSave} disabled={saving}>
-            {saving ? "Enregistrement…" : saved ? "Enregistré ✓" : "Enregistrer sans e-mail"}
+            {saving ? "Enregistrement…" : saved ? "Enregistré ✓" : "Enregistrer le statut"}
           </button>
         </div>
         {notice ? (

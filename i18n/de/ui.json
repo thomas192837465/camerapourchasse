@@ -563,5 +563,6 @@
  "Historique du colis": "Sendungsverlauf",
  "Le détail du transporteur est momentanément indisponible. Réessayez dans quelques minutes.": "Die Angaben des Versanddienstleisters sind vorübergehend nicht verfügbar. Bitte versuchen Sie es in einigen Minuten erneut.",
  "Votre colis vient d'être expédié. Les premières informations de suivi peuvent mettre quelques jours à apparaître.": "Ihr Paket wurde gerade versandt. Die ersten Sendungsinformationen können einige Tage auf sich warten lassen.",
- "Informations mises à jour toutes les 10 minutes environ.": "Die Informationen werden etwa alle 10 Minuten aktualisiert."
+ "Informations mises à jour toutes les 10 minutes environ.": "Die Informationen werden etwa alle 10 Minuten aktualisiert.",
+ "colis {n} sur {total}": "Paket {n} von {total}"
 }

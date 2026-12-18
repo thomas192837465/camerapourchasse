@@ -19,10 +19,16 @@ export async function POST(request) {
     if (event !== "TRACKING_UPDATED" || !data.number || !status) return NextResponse.json({ received: true });
 
     // Recherche par numéro (et non par commande) : un même colis peut regrouper plusieurs commandes.
-    const orders = await adminDb().collection("orders").where("shipping.trackingNumber", "==", data.number).get();
+    // Commandes en plusieurs colis : numéros dans shipping.trackingNumbers ; anciennes : champ unique.
+    const col = adminDb().collection("orders");
+    const [multi, single] = await Promise.all([
+      col.where("shipping.trackingNumbers", "array-contains", data.number).get(),
+      col.where("shipping.trackingNumber", "==", data.number).get(),
+    ]);
+    const orders = new Map([...multi.docs, ...single.docs].map((d) => [d.id, d]));
     const stage = stageFrom17Track(status);
 
-    for (const order of orders.docs) {
+    for (const order of orders.values()) {
       if (stage) await notifyStage(order.id, stage);
       else if (status === "Exception") await warnSeller(order);
     }

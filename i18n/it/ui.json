@@ -563,5 +563,6 @@
  "Historique du colis": "Cronologia del pacco",
  "Le détail du transporteur est momentanément indisponible. Réessayez dans quelques minutes.": "I dettagli del corriere non sono momentaneamente disponibili. Riprova tra qualche minuto.",
  "Votre colis vient d'être expédié. Les premières informations de suivi peuvent mettre quelques jours à apparaître.": "Il tuo pacco è appena stato spedito. Le prime informazioni di tracciamento possono richiedere qualche giorno.",
- "Informations mises à jour toutes les 10 minutes environ.": "Informazioni aggiornate circa ogni 10 minuti."
+ "Informations mises à jour toutes les 10 minutes environ.": "Informazioni aggiornate circa ogni 10 minuti.",
+ "colis {n} sur {total}": "pacco {n} di {total}"
 }

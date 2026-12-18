@@ -563,5 +563,6 @@
  "Historique du colis": "Histórico da encomenda",
  "Le détail du transporteur est momentanément indisponible. Réessayez dans quelques minutes.": "Os dados da transportadora estão temporariamente indisponíveis. Tente novamente dentro de alguns minutos.",
  "Votre colis vient d'être expédié. Les premières informations de suivi peuvent mettre quelques jours à apparaître.": "A sua encomenda acabou de ser enviada. As primeiras informações de seguimento podem demorar alguns dias a aparecer.",
- "Informations mises à jour toutes les 10 minutes environ.": "Informação atualizada aproximadamente a cada 10 minutos."
+ "Informations mises à jour toutes les 10 minutes environ.": "Informação atualizada aproximadamente a cada 10 minutos.",
+ "colis {n} sur {total}": "encomenda {n} de {total}"
 }

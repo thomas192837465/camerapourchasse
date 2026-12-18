@@ -563,5 +563,6 @@
  "Historique du colis": "Pakkens historik",
  "Le détail du transporteur est momentanément indisponible. Réessayez dans quelques minutes.": "Fragtfirmaets oplysninger er midlertidigt utilgængelige. Prøv igen om et par minutter.",
  "Votre colis vient d'être expédié. Les premières informations de suivi peuvent mettre quelques jours à apparaître.": "Din pakke er netop afsendt. De første sporingsoplysninger kan tage et par dage om at dukke op.",
- "Informations mises à jour toutes les 10 minutes environ.": "Oplysningerne opdateres cirka hvert 10. minut."
+ "Informations mises à jour toutes les 10 minutes environ.": "Oplysningerne opdateres cirka hvert 10. minut.",
+ "colis {n} sur {total}": "pakke {n} af {total}"
 }

@@ -75,7 +75,10 @@ export default async function TrackingPage({ params, searchParams }) {
         <section className="tracking-card" aria-live="polite">
           <div className="tracking-head">
             <div>
-              <span className="tracking-label">{t("Numéro de suivi")}</span>
+              <span className="tracking-label">
+                {t("Numéro de suivi")}
+                {result.parcel ? ` · ${t("colis {n} sur {total}", { n: result.parcel.index, total: result.parcel.count })}` : ""}
+              </span>
               <strong className="tracking-number">{result.number}</strong>
             </div>
             <div className="tracking-status">
@@ -83,7 +86,7 @@ export default async function TrackingPage({ params, searchParams }) {
                 ? t("Commande annulée")
                 : step === 4
                   ? t("Livré")
-                  : result.carrier?.statusText || t("Colis expédié")}
+                  : result.carrier?.statusText || t(STEPS[Math.max(step, 1) - 1])}
             </div>
           </div>
 
