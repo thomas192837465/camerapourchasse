@@ -56,14 +56,16 @@ export function ProductReviews({ product, T = {} }) {
   const externalCount = reviews.filter((r) => r.source === "external").length;
   const ownCount = reviews.length - externalCount;
   // Légende de l'icône boutique, modifiable dans Réglages > Contenu. Texte par défaut traduit dans
-  // chaque langue ; un texte personnalisé s'affiche tel quel. Jamais vide : l'icône doit rester expliquée.
+  // chaque langue ; un texte personnalisé est traduit s'il figure dans i18n/*/ui.json (ex. « Avis externe »). Jamais vide : l'icône doit rester expliquée.
   const legendDefault = "Avis d'un acheteur du même modèle sur une autre boutique en ligne";
   const legendCustom = (T.reviewsExternalLegend || "").trim();
   // Avis importés : texte dans la langue de la page quand AliExpress le fournit, sinon le français.
   const lang = getLang();
   const reviewText = (r) =>
     (lang === "da" && reviewsDa[r.id]) || (lang !== "fr" && r.textI18n?.[lang]) || r.text;
-  const legend = legendCustom && legendCustom !== legendDefault ? legendCustom : t(legendDefault);
+  const legend = t(legendCustom || legendDefault);
+  // Nom générique des acheteurs anonymes, traduit ; les pseudonymes restent tels quels.
+  const reviewName = (r) => (r.name === "Acheteur anonyme" ? t(r.name) : r.name);
   const dist = [5, 4, 3, 2, 1].map((n) => ({
     n,
     count: reviews.filter((r) => Math.round(r.rating || 0) === n).length,
@@ -119,10 +121,10 @@ export function ProductReviews({ product, T = {} }) {
                     alt={t("Photo de profil de {name}", { name: r.name })}
                   />
                 ) : (
-                  <span className="avatar">{(r.name.replace(/[^\p{L}]/gu, "") || r.name).slice(0, 2).toUpperCase()}</span>
+                  <span className="avatar">{(reviewName(r).replace(/[^\p{L}]/gu, "") || reviewName(r)).slice(0, 2).toUpperCase()}</span>
                 )}
                 <div>
-                  <strong>{r.name}</strong>
+                  <strong>{reviewName(r)}</strong>
                   {r.source === "external" ? (
                     <span className="pd-review-external" title={legend}>
                       <FontAwesomeIcon icon={faStore} aria-label={legend} />

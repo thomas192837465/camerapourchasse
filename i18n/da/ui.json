@@ -543,5 +543,7 @@
  "440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis": "440 N Barranca Avenue #4133, Covina, CA 91723, USA",
  "Avis sur ce produit": "Anmeldelser af dette produkt",
  "{n} avis, dont {v} de clients vérifiés": "{n} anmeldelser, heraf {v} fra verificerede kunder",
- "Avis d'un acheteur du même modèle sur une autre boutique en ligne": "Anmeldelse fra en køber af samme model i en anden webbutik"
+ "Avis d'un acheteur du même modèle sur une autre boutique en ligne": "Anmeldelse fra en køber af samme model i en anden webbutik",
+ "Avis externe": "Ekstern anmeldelse",
+ "Acheteur anonyme": "Anonym køber"
 }
