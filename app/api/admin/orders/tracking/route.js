@@ -3,7 +3,10 @@ import { verifyAdmin } from "@/lib/adminAuth";
 import { adminDb } from "@/lib/firebaseAdmin";
 import { notifyStage } from "@/lib/shippingNotify";
 import { registerTrackingNumber, trackingEnabled } from "@/lib/track17";
-import { TRACKING_STAGES, defaultTrackingUrl } from "@/lib/trackingStages";
+import { TRACKING_STAGES } from "@/lib/trackingStages";
+import { generatePublicNumber, trackingPagePath } from "@/lib/publicTracking";
+
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.wildtrail.fr").replace(/\/$/, "");
 
 const fail = (error, status = 400) => NextResponse.json({ error }, { status });
 
@@ -17,7 +20,7 @@ const OUTCOME = {
 // ou envoie à la demande l'e-mail d'une étape.
 export async function POST(request) {
   try {
-    const { idToken, orderId, stage, trackingNumber, carrier, trackingUrl } = await request.json();
+    const { idToken, orderId, stage, trackingNumber, carrier } = await request.json();
     if (!(await verifyAdmin(idToken))) return fail("Accès réservé aux administrateurs.", 403);
     if (!/^[\w-]{1,100}$/.test(orderId || "")) return fail("Commande invalide.");
 
@@ -32,15 +35,15 @@ export async function POST(request) {
 
     const number = String(trackingNumber || "").replace(/\s+/g, "").toUpperCase();
     if (!/^[A-Z0-9-]{5,50}$/.test(number)) return fail("Numéro de suivi invalide (5 à 50 lettres ou chiffres).");
-    const url = String(trackingUrl || "").trim();
-    if (url && !/^https:\/\//.test(url)) return fail("Le lien de suivi doit commencer par https://");
-
+    // Numéro WildTrail donné au client : créé une fois par commande, il reste valable si le numéro
+    // du fournisseur change. Le lien de suivi mène à la page /suivi du site.
+    const publicNumber = order.shipping?.publicNumber || generatePublicNumber();
     const changed = number !== order.shipping?.trackingNumber;
-    const previousDefault = url === defaultTrackingUrl(order.shipping?.trackingNumber || "");
     const shipping = {
       carrier: String(carrier || "").trim().slice(0, 80),
       trackingNumber: number,
-      trackingUrl: !url || (changed && previousDefault) ? defaultTrackingUrl(number) : url,
+      publicNumber,
+      trackingUrl: `${SITE_URL}${trackingPagePath(publicNumber)}`,
     };
     await ref.update({
       shipping,

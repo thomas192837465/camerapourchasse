@@ -157,7 +157,12 @@ export default async function ConfirmationPage({ params, searchParams }) {
               <span>{t("Total")}</span>
               <span>{price(order.total)}</span>
             </div>
-            {order.shipping?.trackingNumber ? (
+            {order.shipping?.publicNumber ? (
+              <p style={{ marginTop: 14, fontSize: "0.85rem", color: "var(--ink-soft)" }}>
+                {t("Suivi : {number}", { number: order.shipping.publicNumber })} —{" "}
+                <Link href={`/suivi?numero=${order.shipping.publicNumber}`}>{t("suivre le colis")}</Link>
+              </p>
+            ) : order.shipping?.trackingNumber ? (
               <p style={{ marginTop: 14, fontSize: "0.85rem", color: "var(--ink-soft)" }}>
                 {t("Suivi : {number}", { number: order.shipping.trackingNumber })}
                 {order.shipping.trackingUrl ? (

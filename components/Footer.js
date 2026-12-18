@@ -76,6 +76,7 @@ export default function Footer({ content }) {
   ];
   const help = [
     [t("Nous contacter"), "/contact"],
+    [t("Suivre mon colis"), "/suivi"],
     [t("Livraison"), "/livraison"],
     [t("Retours et remboursements"), "/cgv"],
     [t("Qui sommes-nous"), "/notre-histoire"],

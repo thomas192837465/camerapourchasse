@@ -250,18 +250,26 @@ export default function AdminOrderDetailPage() {
             <input value={shipping.carrier} onChange={(e) => setShipping({ ...shipping, carrier: e.target.value })} />
           </div>
           <div className="form-field">
-            <label>Numéro de suivi</label>
+            <label>Numéro de suivi AliExpress</label>
             <input
               value={shipping.trackingNumber}
               onChange={(e) => setShipping({ ...shipping, trackingNumber: e.target.value })}
             />
           </div>
           <div className="form-field">
-            <label>Lien de suivi</label>
-            <input
-              value={shipping.trackingUrl}
-              onChange={(e) => setShipping({ ...shipping, trackingUrl: e.target.value })}
-            />
+            <label>Numéro WildTrail donné au client</label>
+            {shipping.publicNumber ? (
+              <p style={{ margin: "8px 0 0" }}>
+                <strong>{shipping.publicNumber}</strong> ·{" "}
+                <a href={`/suivi?numero=${shipping.publicNumber}`} target="_blank" rel="noopener noreferrer">
+                  voir la page de suivi
+                </a>
+              </p>
+            ) : (
+              <p className="form-hint" style={{ margin: "8px 0 0" }}>
+                Créé au premier « Enregistrer le suivi et prévenir le client ». Le client ne voit jamais le numéro AliExpress.
+              </p>
+            )}
           </div>
         </div>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
