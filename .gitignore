@@ -23,3 +23,6 @@ npm-debug.log*
 
 .vercel
 .env*
+
+# exports contenant des adresses de clients
+/exports/

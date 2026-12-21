@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "WildTrail – import des commandes AliExpress",
+  "version": "1.0.0",
+  "description": "Lit tes commandes AliExpress (prix, frais, adresse de livraison) et les envoie à ton tableau de bord WildTrail.",
+  "permissions": ["storage", "scripting"],
+  "host_permissions": ["https://*.aliexpress.com/*", "https://www.wildtrail.fr/*", "http://localhost:3000/*"],
+  "action": { "default_title": "WildTrail", "default_popup": "popup.html" },
+  "background": { "service_worker": "background.js" }
+}
