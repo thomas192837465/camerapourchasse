@@ -150,7 +150,9 @@
     const items = [...document.querySelectorAll(".order-detail-item-content")].map((el) => {
       const raw = text(el.querySelector(".item-price"));
       const qty = (raw.match(/x\s*(\d+)/i) || [])[1];
+      const link = el.querySelector('a[href*="/item/"]');
       return {
+        itemId: ((link && link.href.match(/\/item\/(\d+)/)) || [])[1] || "",
         title: text(el.querySelector('[data-pl="order_detail_item_title"]')) || text(el.querySelector("a")),
         qty: qty ? Number(qty) : 1,
         price: money(raw.split(/x\s*\d/i)[0]),

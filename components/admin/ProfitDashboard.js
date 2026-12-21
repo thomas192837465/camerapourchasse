@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { byCategory, byCountry, filterSales, hasCost, saleProfit, summarize } from "@/lib/profitStats";
+import { byCategory, byCountry, filterSales, hasCost, lineBreakdown, lossLines, saleProfit, summarize } from "@/lib/profitStats";
 import { csvToOrders } from "@/lib/aliexpressCsv";
 
 const eur = (n) => `${(Number(n) || 0).toFixed(2).replace(".", ",")} €`;
@@ -86,6 +86,74 @@ function NumberField({ label, value, onChange, allowNegative = false }) {
   );
 }
 
+/** Marge produit par produit : repère un article vendu moins cher qu'il ne coûte, même si la commande est bénéficiaire. */
+function ProductDetail({ sale, run, busy }) {
+  const rows = lineBreakdown(sale);
+  const unassigned = sale.unassigned || [];
+  if (rows.length < 2 && !unassigned.length) return null;
+  const manual = sale.cost?.source === "manual";
+  return (
+    <>
+      <h3 style={{ fontSize: "0.95rem", margin: "12px 0 6px" }}>Détail par produit</h3>
+      {manual ? (
+        <p className="form-hint">Le coût est saisi à la main pour la commande entière : le détail par produit n&apos;est pas disponible.</p>
+      ) : (
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Produit</th>
+              <th>Encaissé</th>
+              <th>Frais Stripe</th>
+              <th>Coût d&apos;achat</th>
+              <th>Marge</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={i}>
+                <td>
+                  {r.qty} × {r.name}
+                </td>
+                <td>{eur(r.revenue)}</td>
+                <td>{eur(r.fee)}</td>
+                <td>{r.cost === null ? <span className="form-hint">inconnu</span> : eur(r.cost)}</td>
+                <td style={{ color: r.profit !== null && r.profit < 0 ? "#b3261e" : "inherit" }}>
+                  {r.profit === null ? "—" : <strong>{eur(r.profit)}</strong>}
+                  {r.profit !== null && r.profit < 0 ? <div className="status-pill draft">vendu à perte</div> : null}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {!manual && unassigned.length ? (
+        <div className="banner warning" style={{ marginTop: 10 }}>
+          <strong>Articles AliExpress à rattacher à un produit de la vente :</strong>
+          {unassigned.map((u) => (
+            <div key={u.aliOrderId + u.key} style={{ marginTop: 8 }}>
+              {u.qty} × {u.title.slice(0, 70)} — {eur(u.cost)}
+              <select
+                style={{ marginLeft: 8 }}
+                value=""
+                disabled={busy}
+                onChange={(e) => e.target.value !== "" && run("assignItem", { orderId: sale.id, itemKey: u.key, lineIndex: Number(e.target.value) })}
+              >
+                <option value="">— C&apos;est quel produit ? —</option>
+                {sale.lines.map((l, i) => (
+                  <option key={i} value={i}>
+                    {l.name.slice(0, 60)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ))}
+          <div className="form-hint">Ton choix est retenu : la prochaine fois, cet article sera reconnu tout seul.</div>
+        </div>
+      ) : null}
+    </>
+  );
+}
+
 /** Édition du coût d'achat et des frais d'une vente. */
 function SaleEditor({ sale, aliOrders, run, busy, close }) {
   const [cost, setCost] = useState({
@@ -103,6 +171,8 @@ function SaleEditor({ sale, aliOrders, run, busy, close }) {
   return (
     <div className="admin-card" style={{ borderColor: "var(--green-500, #7fae22)" }}>
       <h2>Coût de la vente de {sale.customerName}</h2>
+
+      <ProductDetail sale={sale} run={run} busy={busy} />
 
       <h3 style={{ fontSize: "0.95rem", margin: "12px 0 6px" }}>Commandes AliExpress liées</h3>
       {linked.length ? (
@@ -277,6 +347,7 @@ export default function ProfitDashboard({ data, run, busy, error }) {
   const shown = useMemo(() => filterSales(data.sales, { ...periodRange(period), category, country }), [data.sales, period, category, country]);
   const total = useMemo(() => summarize(shown), [shown]);
   const editingSale = data.sales.find((s) => s.id === editing);
+  const losses = useMemo(() => lossLines(shown), [shown]);
 
   return (
     <>
@@ -354,6 +425,43 @@ export default function ProfitDashboard({ data, run, busy, error }) {
         </div>
       ) : null}
 
+      {losses.length ? (
+        <div className="admin-card" style={{ borderColor: "#b3261e" }}>
+          <h2 style={{ color: "#b3261e" }}>Produits vendus à perte ({losses.length})</h2>
+          <p className="form-hint" style={{ marginBottom: 8 }}>
+            Ces produits te coûtent plus cher que ce qu&apos;ils t&apos;ont rapporté, frais d&apos;importation et frais Stripe compris, même si la commande entière est bénéficiaire.
+          </p>
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Client</th>
+                <th>Produit</th>
+                <th>Encaissé</th>
+                <th>Coût d&apos;achat</th>
+                <th>Perte</th>
+              </tr>
+            </thead>
+            <tbody>
+              {losses.map((l, i) => (
+                <tr key={i}>
+                  <td>{day(l.orderedAt)}</td>
+                  <td>{l.customerName}</td>
+                  <td>
+                    {l.qty} × {l.name}
+                  </td>
+                  <td>{eur(l.revenue)}</td>
+                  <td>{eur(l.cost)}</td>
+                  <td style={{ color: "#b3261e" }}>
+                    <strong>{eur(l.profit)}</strong>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+
       <Breakdown title="Par catégorie" rows={byCategory(shown)} />
       <Breakdown title="Par pays" rows={byCountry(shown)} />
 
@@ -400,6 +508,12 @@ export default function ProfitDashboard({ data, run, busy, error }) {
                   </td>
                   <td style={{ color: tone(saleProfit(s)) }}>
                     <strong>{eur(saleProfit(s))}</strong>
+                    {lineBreakdown(s).some((r) => r.profit !== null && r.profit < 0) ? (
+                      <div className="status-pill draft" title="Un produit de cette commande est vendu moins cher qu'il ne coûte">
+                        produit à perte
+                      </div>
+                    ) : null}
+                    {(s.unassigned || []).length ? <div className="form-hint">{s.unassigned.length} article(s) à rattacher</div> : null}
                   </td>
                   <td>
                     <button type="button" className="btn btn-outline btn-sm" onClick={() => setEditing(s.id)}>

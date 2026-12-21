@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { verifyAdmin } from "@/lib/adminAuth";
 import {
   addSale,
+  assignItem,
   createExtensionKey,
   importAliExpress,
   linkAliExpress,
@@ -62,6 +63,10 @@ export async function POST(request) {
         if (!list.length || list.length > 500) return NextResponse.json({ error: "Fichier vide ou trop gros (500 commandes maximum)." }, { status: 400 });
         return NextResponse.json(await importAliExpress(list));
       }
+      case "assignItem":
+        if (!orderId || !body.itemKey) break;
+        await assignItem(orderId, String(body.itemKey).slice(0, 160), body.lineIndex);
+        return NextResponse.json({ ok: true });
       case "relink":
         return NextResponse.json({ linked: await relinkAliExpress() });
       case "extensionKey":
