@@ -10,6 +10,7 @@ import {
   refreshSale,
   relinkAliExpress,
   removeSale,
+  setAliEuroTotal,
   resetCost,
   setManualCost,
   setManualFee,
@@ -62,6 +63,12 @@ export async function POST(request) {
         const list = Array.isArray(body.orders) ? body.orders : [];
         if (!list.length || list.length > 500) return NextResponse.json({ error: "Fichier vide ou trop gros (500 commandes maximum)." }, { status: 400 });
         return NextResponse.json(await importAliExpress(list));
+      }
+      case "euroTotal": {
+        const aliOrderId = id(body.aliOrderId);
+        if (!aliOrderId) break;
+        await setAliEuroTotal(aliOrderId, body.eurTotal);
+        return NextResponse.json({ ok: true });
       }
       case "assignItem":
         if (!orderId || !body.itemKey) break;

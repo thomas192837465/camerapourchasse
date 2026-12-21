@@ -154,6 +154,24 @@ function ProductDetail({ sale, run, busy }) {
   );
 }
 
+/** Commande AliExpress payée dans une autre devise : on saisit ce qui a réellement été débité en euros. */
+function EuroAmount({ order, run, busy }) {
+  const [value, setValue] = useState(order.eurTotal ? String(order.eurTotal) : "");
+  if (order.currency === "EUR" && !order.eurTotal) return null;
+  return (
+    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "end", gap: 8, margin: "4px 0 10px 18px" }}>
+      <div className="form-field">
+        <label>Montant débité en euros ({order.total} {order.currency === "EUR" ? "€ affichés" : order.currency} sur AliExpress)</label>
+        <input type="number" min="0" step="0.01" value={value} onChange={(e) => setValue(e.target.value)} placeholder="ex : 44,20" />
+      </div>
+      <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => run("euroTotal", { aliOrderId: order.id, eurTotal: value })}>
+        Enregistrer
+      </button>
+      <span className="form-hint">Les articles, la livraison et les taxes sont convertis dans les mêmes proportions.</span>
+    </div>
+  );
+}
+
 /** Édition du coût d'achat et des frais d'une vente. */
 function SaleEditor({ sale, aliOrders, run, busy, close }) {
   const [cost, setCost] = useState({
@@ -179,11 +197,12 @@ function SaleEditor({ sale, aliOrders, run, busy, close }) {
         <ul style={{ margin: 0, paddingLeft: 18 }}>
           {linked.map((o) => (
             <li key={o.id}>
-              n° {o.id} — {day(o.date)} — {eur(o.total)} {o.currency !== "EUR" ? `(${o.currency})` : ""}{" "}
+              n° {o.id} — {day(o.date)} — {o.eurTotal ? `${eur(o.eurTotal)} débités (${o.total} ${o.currency} sur AliExpress)` : o.currency !== "EUR" ? `${o.total} ${o.currency}` : eur(o.total)}{" "}
               <span className="form-hint">{o.matchSource === "auto" ? "(trouvée par l'adresse)" : "(liée à la main)"}</span>{" "}
               <button type="button" className="icon-btn" disabled={busy} onClick={() => run("link", { aliOrderId: o.id, orderId: null })}>
                 Délier
               </button>
+              <EuroAmount order={o} run={run} busy={busy} />
             </li>
           ))}
         </ul>
