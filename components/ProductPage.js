@@ -7,6 +7,7 @@ import { productPath } from "@/lib/productUrl";
 import ProductDetail from "@/components/ProductDetail";
 import { getProductContent } from "@/lib/i18n/data";
 import { t } from "@/lib/i18n/server";
+import { assertDataLoaded } from "@/lib/dataHealth";
 
 /** Métadonnées d'une fiche produit (servie sur /produits/{slug}, voir lib/productUrl.js). */
 export function productMetadata(product) {
@@ -36,6 +37,7 @@ export default async function ProductPage({ product }) {
     getSettings("legal"),
     getSettings("navigation"),
   ]);
+  assertDataLoaded();
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "";
   // Contenu éditorial (usages, conseils, FAQ) et compléments « souvent achetés ensemble ».

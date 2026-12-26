@@ -43,21 +43,20 @@ export default function LanguageSwitcher({ className = "" }) {
         </svg>
         <span>{LANG_INFO[lang].short}</span>
       </button>
-      {open && (
-        <ul className="lang-switch-menu" role="menu">
-          {LANGS.map((l) => {
-            const href = localizePath(l, frPath);
-            return (
-              <li key={l} role="none">
-                {/* Lien <a> classique (rechargement complet) : la mise en page change de langue. */}
-                <a role="menuitem" href={href} hrefLang={LANG_INFO[l].hreflang} lang={LANG_INFO[l].hreflang} aria-current={l === lang ? "true" : undefined}>
-                  <span className="lang-switch-code">{LANG_INFO[l].short}</span> {LANG_INFO[l].name}
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {/* Toujours dans la page, même menu fermé : Google suit ces liens vers les autres langues. */}
+      <ul className="lang-switch-menu" role="menu" hidden={!open}>
+        {LANGS.map((l) => {
+          const href = localizePath(l, frPath);
+          return (
+            <li key={l} role="none">
+              {/* Lien <a> classique (rechargement complet) : la mise en page change de langue. */}
+              <a role="menuitem" href={href} hrefLang={LANG_INFO[l].hreflang} lang={LANG_INFO[l].hreflang} aria-current={l === lang ? "true" : undefined}>
+                <span className="lang-switch-code">{LANG_INFO[l].short}</span> {LANG_INFO[l].name}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

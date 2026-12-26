@@ -8,8 +8,15 @@ import { productPath } from "@/lib/productUrl";
 import ProductListing from "@/components/ProductListing";
 import ProductPage, { productMetadata } from "@/components/ProductPage";
 import { setLang, t, lp } from "@/lib/i18n/server";
+import { assertDataLoaded } from "@/lib/dataHealth";
 
 export const revalidate = 60;
+
+// Page générée à la première visite puis gardée en cache (revalidate). Sans cette fonction, même
+// vide, Next.js recalcule la page à chaque visite.
+export function generateStaticParams() {
+  return [];
+}
 
 // Anciennes pages supprimées : tant qu'aucune catégorie ne reprend ces adresses (ou ne les liste
 // dans ses "Anciennes adresses"), elles redirigent vers la page Nos caméras plutôt qu'une erreur 404.
@@ -64,10 +71,11 @@ export async function generateMetadata({ params }) {
   });
 }
 
-export default async function CategoryOrProductPage({ params, searchParams }) {
+export default async function CategoryOrProductPage({ params }) {
   setLang((await params).lang);
   const { categorie } = await params;
   const { category, categories, product, redirectTo } = await resolve(categorie);
+  assertDataLoaded();
 
   if (redirectTo) permanentRedirect(lp(redirectTo));
 
@@ -82,6 +90,7 @@ export default async function CategoryOrProductPage({ params, searchParams }) {
       getSettings("navigation"),
       getSettings("content"),
     ]);
+    assertDataLoaded();
 
     return (
       <ProductListing

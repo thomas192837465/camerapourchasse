@@ -23,6 +23,7 @@ import { CalendarIcon, ClockIcon, UserIcon } from "@/components/Icons";
 import { setLang, t, lp, getLang } from "@/lib/i18n/server";
 import { LANG_INFO, LANGS } from "@/lib/i18n/config";
 import { rich } from "@/lib/i18n/rich";
+import { assertDataLoaded } from "@/lib/dataHealth";
 
 // Date de publication dans la langue de la page (même gestion des dates invalides que formatPostDate).
 function formatDate(iso) {
@@ -35,6 +36,12 @@ function formatDate(iso) {
 }
 
 export const revalidate = 60;
+
+// Page générée à la première visite puis gardée en cache (revalidate). Sans cette fonction, même
+// vide, Next.js recalcule la page à chaque visite.
+export function generateStaticParams() {
+  return [];
+}
 
 export async function generateMetadata({ params }) {
   setLang((await params).lang);
@@ -57,6 +64,7 @@ export default async function BlogPostPage({ params }) {
   setLang((await params).lang);
   const { slug } = await params;
   const post = await getPostBySlug(slug);
+  assertDataLoaded();
   if (!post) notFound();
 
   const [seo, content, allPosts, products, categories] = await Promise.all([
@@ -66,6 +74,7 @@ export default async function BlogPostPage({ params }) {
     getPublishedProducts(),
     getSiteCategories(),
   ]);
+  assertDataLoaded();
   const bySlug = new Map(products.map((p) => [p.slug, p]));
   const relatedProducts = (post.relatedProductSlugs || []).map((s) => bySlug.get(s)).filter(Boolean);
   // Cartes caméra dans le texte : blocs « Caméra » placés à la main, sinon insertion automatique.
