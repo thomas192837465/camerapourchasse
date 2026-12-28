@@ -6,7 +6,6 @@ import { useCart, translateVariant } from "@/lib/cart-context";
 import { useT, usePrice } from "@/lib/i18n/client";
 import { rich } from "@/lib/i18n/rich";
 import { useCheckout } from "@/lib/useCheckout";
-import { getPublishedProducts } from "@/lib/products";
 import { CartIcon, CheckIcon } from "./Icons";
 import FaIcon from "./FaIcon";
 import QtyStepper from "./QtyStepper";
@@ -34,16 +33,19 @@ export default function CartDrawer({ content, productNames }) {
 
   useEffect(() => {
     if (!drawerOpen) return;
-    getPublishedProducts({ isBestSeller: true, excludePromo: true }).then((products) => {
-      const cartIds = new Set(items.map((it) => it.productId));
-      // Noms traduits fournis par la mise en page (la lecture côté navigateur renvoie le français).
-      setSuggestions(
-        products
-          .filter((p) => !cartIds.has(p.id))
-          .slice(0, 6)
-          .map((p) => (productNames?.[p.id] ? { ...p, name: productNames[p.id] } : p))
-      );
-    });
+    fetch("/api/cart/suggestions")
+      .then((res) => res.json())
+      .then(({ products = [] }) => {
+        const cartIds = new Set(items.map((it) => it.productId));
+        // Noms traduits fournis par la mise en page (la lecture côté navigateur renvoie le français).
+        setSuggestions(
+          products
+            .filter((p) => !cartIds.has(p.id))
+            .slice(0, 6)
+            .map((p) => (productNames?.[p.id] ? { ...p, name: productNames[p.id] } : p))
+        );
+      })
+      .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [drawerOpen]);
 
